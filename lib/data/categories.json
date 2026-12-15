@@ -1,0 +1,7 @@
+[
+  { "slug": "helmets", "name": "Helmets", "tagline": "ECE & DOT certified lids", "image": "/media/categories/helmets.webp" },
+  { "slug": "riding-gear", "name": "Riding Gear", "tagline": "Jackets, gloves, boots, pants", "image": "/media/categories/riding-gear.webp" },
+  { "slug": "spare-parts", "name": "Spare Parts", "tagline": "OEM & performance parts", "image": "/media/categories/spare-parts.webp" },
+  { "slug": "accessories", "name": "Accessories", "tagline": "Mounts, luggage, lighting", "image": "/media/categories/accessories.webp" },
+  { "slug": "apparel", "name": "Apparel", "tagline": "Sector 46 originals", "image": "/media/categories/apparel.webp" }
+]

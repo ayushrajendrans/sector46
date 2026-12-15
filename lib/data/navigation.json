@@ -1,0 +1,42 @@
+{
+  "primary": [
+    { "label": "Shop", "href": "/shop" },
+    { "label": "Helmets", "href": "/shop/helmets" },
+    { "label": "Riding Gear", "href": "/shop/riding-gear" },
+    { "label": "Parts", "href": "/shop/spare-parts" },
+    { "label": "The Garage", "href": "/services" },
+    { "label": "About", "href": "/about" }
+  ],
+  "footer": [
+    {
+      "title": "Shop",
+      "links": [
+        { "label": "Helmets", "href": "/shop/helmets" },
+        { "label": "Riding Gear", "href": "/shop/riding-gear" },
+        { "label": "Spare Parts", "href": "/shop/spare-parts" },
+        { "label": "Accessories", "href": "/shop/accessories" },
+        { "label": "Apparel", "href": "/shop/apparel" }
+      ]
+    },
+    {
+      "title": "The Garage",
+      "links": [
+        { "label": "Servicing", "href": "/services#servicing" },
+        { "label": "Diagnostics", "href": "/services#diagnostics" },
+        { "label": "Performance Upgrades", "href": "/services#upgrades" },
+        { "label": "Restoration", "href": "/services#restoration" },
+        { "label": "Book a Service", "href": "/services#book" }
+      ]
+    },
+    {
+      "title": "Sector",
+      "links": [
+        { "label": "About", "href": "/about" },
+        { "label": "Contact", "href": "/contact" },
+        { "label": "My Account", "href": "/account" },
+        { "label": "Wishlist", "href": "/wishlist" },
+        { "label": "Shipping & Returns", "href": "/contact#shipping" }
+      ]
+    }
+  ]
+}

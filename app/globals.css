@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
+/* ───────────────────────────────────────────────────────────
+   SECTOR 46 — BRAND TOKENS (source: SECTOR 46 Branding PDF)
+   Do not edit colours / type without brand approval.
+   ─────────────────────────────────────────────────────────── */
+@theme {
+  /* Core palette */
+  --color-black: #000000;
+  --color-lime: #eff952;
+  --color-blue: #1b56e2;
+  --color-white: #ffffff;
+
+  /* Near-black surfaces */
+  --color-ink-900: #0a0a0a;
+  --color-ink-800: #111111;
+  --color-ink-700: #1a1a1a;
+  --color-ink-600: #242424;
+  --color-line: rgb(255 255 255 / 0.12);
+  --color-mute: rgb(255 255 255 / 0.62);
+
+  /* Fonts (set by next/font in app/layout.tsx) */
+  --font-display: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Breakpoints: base (360–639) / sm 640 / md 768 / lg 1024 / xl 1440 / 2xl 1920 */
+  --breakpoint-xl: 90rem;
+  --breakpoint-2xl: 120rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --header-h: 96px; /* 32px mark + 32px clear space top & bottom (1× S height) */
+  --gutter: clamp(20px, 4vw, 64px);
+  --cut: 14px; /* 45° corner cut */
+  color-scheme: dark;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (max-width: 767px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-h: 72px; /* 24px mark + 24px clear space */
+    --cut: 10px;
   }
 }
 
+html {
+  overflow-x: clip;
+  background: var(--color-black);
+  color: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--color-black);
+  overflow-x: clip;
+}
+::selection {
+  background: var(--color-lime);
+  color: var(--color-black);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Custom cursor active → hide native pointer on fine pointers only */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+/* Focus: always visible, always lime */
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 3px;
+}
+
+/* ── Type scale (brand hierarchy) ─────────────────────────── */
+@layer components {
+  .h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2rem, 0.2rem + 8.6vw, 8.75rem); /* ~34 (360px) → 140px */
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3rem); /* ~30 → 48px */
+    line-height: 1.08;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+  .h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); /* ~20 → 28px */
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .container-x {
+    width: 100%;
+    max-width: 1920px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* 45° clipped corners — the brand's sharp, angular language */
+  .cut-br {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .cut-tl-br {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .cut-tr {
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

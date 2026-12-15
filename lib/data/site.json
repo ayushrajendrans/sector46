@@ -1,0 +1,25 @@
+{
+  "name": "SECTOR 46",
+  "tagline": "MASTER THE MACHINE, RULE THE ROADS",
+  "phone": "+91 98950 00046",
+  "whatsapp": "919895000046",
+  "email": "ride@sector46.in",
+  "address": {
+    "line1": "TC 46/2046, NH 66 Bypass",
+    "line2": "Near Kazhakkoottam Junction",
+    "city": "Thiruvananthapuram",
+    "state": "Kerala",
+    "pin": "695582",
+    "country": "India"
+  },
+  "hours": [
+    { "days": "Mon – Sat", "time": "9:30 AM – 7:30 PM" },
+    { "days": "Sunday", "time": "By appointment" }
+  ],
+  "socials": [
+    { "label": "Instagram", "href": "https://instagram.com/" },
+    { "label": "YouTube", "href": "https://youtube.com/" },
+    { "label": "Facebook", "href": "https://facebook.com/" },
+    { "label": "WhatsApp", "href": "https://wa.me/919895000046" }
+  ]
+}
