@@ -1,8 +1,9 @@
-import { StagePlaceholder } from "@/components/sections/StagePlaceholder";
+import type { Metadata } from "next";
+import { getProducts } from "@/lib/api";
+import { WishlistView } from "@/components/pages/WishlistView";
 
-export const metadata = { title: "Wishlist" };
+export const metadata: Metadata = { title: "Wishlist", robots: { index: false } };
 
-// TODO Stage 5: replace with the real page.
-export default function Page() {
-  return <StagePlaceholder title="Wishlist" stage={5} />;
+export default async function WishlistPage() {
+  return <WishlistView products={await getProducts()} />;
 }

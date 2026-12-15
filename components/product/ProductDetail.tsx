@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import type { Product, Review } from "@/lib/types";
-import type { SizeGuide } from "@/lib/api";
+import type { BikeCatalog, SizeGuide } from "@/lib/api";
 import { Price, Badge } from "@/components/product/Price";
 import { Button, ArrowIcon } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -122,7 +122,7 @@ export function ProductGallery({ product }: { product: Product }) {
 
 /* ───────────────────────── Buy box ───────────────────────── */
 
-export function ProductBuyBox({ product, sizeGuide }: { product: Product; sizeGuide: SizeGuide | null }) {
+export function ProductBuyBox({ product, sizeGuide, bikes }: { product: Product; sizeGuide: SizeGuide | null; bikes: BikeCatalog }) {
   const router = useRouter();
   const add = useCart((s) => s.add);
   const openPanel = useUI((s) => s.open);
@@ -224,7 +224,7 @@ export function ProductBuyBox({ product, sizeGuide }: { product: Product; sizeGu
         </fieldset>
       )}
 
-      {product.category === "spare-parts" && product.compatibility && <FitChecker compat={product.compatibility} />}
+      {product.category === "spare-parts" && product.compatibility && <FitChecker compat={product.compatibility} bikes={bikes} />}
 
       <div className="mt-8 flex flex-wrap items-stretch gap-3">
         <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, n))} max={Math.max(1, Math.min(10, product.stock))} />
@@ -310,15 +310,9 @@ export function ProductBuyBox({ product, sizeGuide }: { product: Product; sizeGu
   );
 }
 
-function FitChecker({ compat }: { compat: NonNullable<Product["compatibility"]> }) {
-  const MAKES = ["BMW", "Kawasaki", "KTM", "Royal Enfield", "Triumph"];
-  const MODELS: Record<string, string[]> = {
-    BMW: ["G 310 R", "G 310 GS", "S 1000 R", "S 1000 RR"],
-    Kawasaki: ["Ninja 300", "Ninja 650", "Z650", "Z900"],
-    KTM: ["200 Duke", "390 Duke", "RC 390", "390 Adventure"],
-    "Royal Enfield": ["Classic 350", "Himalayan", "Interceptor 650", "Continental GT 650"],
-    Triumph: ["Speed 400", "Trident 660", "Street Triple 765"],
-  };
+function FitChecker({ compat, bikes }: { compat: NonNullable<Product["compatibility"]>; bikes: BikeCatalog }) {
+  const MAKES = Object.keys(bikes);
+  const MODELS = bikes;
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");

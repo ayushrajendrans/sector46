@@ -19,6 +19,7 @@ export function CategoryGrid({ categories }: { categories: (Category & { count: 
   return (
     <section className="container-x relative py-24 md:py-36" aria-labelledby="shop-by-category">
       <SectionHeading
+        id="shop-by-category"
         label="Shop by category"
         sub="Gear, parts and garage-made apparel"
         title="Everything the machine demands"

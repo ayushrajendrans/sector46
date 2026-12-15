@@ -1,8 +1,8 @@
-import { StagePlaceholder } from "@/components/sections/StagePlaceholder";
+import type { Metadata } from "next";
+import { Checkout } from "@/components/checkout/Checkout";
 
-export const metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
-// TODO Stage 5: replace with the real page.
-export default function Page() {
-  return <StagePlaceholder title="Checkout" stage={5} />;
+export default function CheckoutPage() {
+  return <Checkout />;
 }

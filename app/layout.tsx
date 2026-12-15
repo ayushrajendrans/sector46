@@ -5,9 +5,10 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Cursor } from "@/components/layout/Cursor";
 import { Toaster } from "@/components/ui/Toaster";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { getNavigation, getSiteConfig } from "@/lib/api";
+import { getCategories, getNavigation, getProducts, getSiteConfig } from "@/lib/api";
 
 // Self-hosted (same files as Google Fonts) — no build-time network fetch.
 const orbitron = localFont({
@@ -50,7 +51,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [nav, site] = await Promise.all([getNavigation(), getSiteConfig()]);
+  const [nav, site, products, categories] = await Promise.all([getNavigation(), getSiteConfig(), getProducts(), getCategories()]);
   return (
     <html lang="en-IN" className={`${orbitron.variable} ${poppins.variable}`}>
       <body>
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Cursor />
         <Toaster />
         <CartDrawer />
+        <SearchOverlay products={products} categories={categories} />
       </body>
     </html>
   );

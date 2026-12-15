@@ -91,10 +91,15 @@ export function Header({ nav, site }: { nav: NavLink[]; site: SiteConfig }) {
           </nav>
 
           <div className="relative z-[61] ml-auto flex items-center gap-1 md:gap-2">
-            {/* TODO Stage 5: open the full-screen search overlay (useUI.open("search")) */}
-            <IconLink href="/shop" label="Search">
+            <button
+              type="button"
+              onClick={() => toggle("search")}
+              aria-label="Search (⌘K)"
+              aria-expanded={panel === "search"}
+              className="relative inline-flex h-11 w-11 items-center justify-center text-white/85 transition-colors hover:text-lime"
+            >
               <SearchIcon />
-            </IconLink>
+            </button>
             <IconLink href="/wishlist" label="Wishlist" count={hydrated ? wishCount : 0} desktopOnly>
               <HeartIcon />
             </IconLink>

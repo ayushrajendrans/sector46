@@ -9,6 +9,7 @@ export function RiderGallery({ items, site }: { items: GalleryItem[]; site: Site
   return (
     <section className="container-x py-24 md:py-32" aria-labelledby="gallery-title">
       <SectionHeading
+        id="gallery-title"
         label="@sector46"
         sub="Tag #RuleTheRoads to get featured"
         title="From the garage floor"

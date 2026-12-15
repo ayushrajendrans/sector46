@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllProductSlugs, getCategories, getFrequentlyBoughtTogether, getProduct, getRelatedProducts, getReviews, getSizeGuide } from "@/lib/api";
+import { getAllProductSlugs, getBikeCatalog, getCategories, getFrequentlyBoughtTogether, getProduct, getRelatedProducts, getReviews, getSizeGuide } from "@/lib/api";
 import { ProductGallery, ProductBuyBox, ProductTabs, BoughtTogether } from "@/components/product/ProductDetail";
 import { ProductCard } from "@/components/product/ProductCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -27,12 +27,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const [related, bundle, reviews, sizeGuide, categories] = await Promise.all([
+  const [related, bundle, reviews, sizeGuide, categories, bikes] = await Promise.all([
     getRelatedProducts(product, 4),
     getFrequentlyBoughtTogether(product),
     getReviews(product),
     getSizeGuide(product),
     getCategories(),
+    getBikeCatalog(),
   ]);
   const cat = categories.find((c) => c.slug === product.category);
 
@@ -78,7 +79,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <ProductGallery product={product} />
-        <ProductBuyBox product={product} sizeGuide={sizeGuide} />
+        <ProductBuyBox product={product} sizeGuide={sizeGuide} bikes={bikes} />
       </div>
 
       <ProductTabs product={product} reviews={reviews} />

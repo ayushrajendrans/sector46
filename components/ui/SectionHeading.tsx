@@ -10,7 +10,9 @@ export function SectionHeading({
   highlight,
   aside,
   className,
+  id,
 }: {
+  id?: string;
   label: string;
   sub?: string;
   title: string;
@@ -22,7 +24,7 @@ export function SectionHeading({
     <div className={clsx("mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between", className)}>
       <div className="max-w-3xl">
         <SectionLabel sub={sub}>{label}</SectionLabel>
-        <RevealText text={title} highlight={highlight} className="h2 mt-6" />
+        <RevealText id={id} text={title} highlight={highlight} className="h2 mt-6" />
       </div>
       {aside && <div className="shrink-0">{aside}</div>}
     </div>

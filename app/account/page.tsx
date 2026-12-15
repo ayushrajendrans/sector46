@@ -1,8 +1,10 @@
-import { StagePlaceholder } from "@/components/sections/StagePlaceholder";
+import type { Metadata } from "next";
+import { getProducts } from "@/lib/api";
+import { Account } from "@/components/pages/Account";
 
-export const metadata = { title: "Account" };
+export const metadata: Metadata = { title: "My account", robots: { index: false } };
 
-// TODO Stage 5: replace with the real page.
-export default function Page() {
-  return <StagePlaceholder title="Account" stage={5} />;
+export default async function AccountPage() {
+  const sample = await getProducts({ tag: "bestseller", limit: 2 });
+  return <Account sample={sample} />;
 }

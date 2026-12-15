@@ -61,6 +61,7 @@ export interface Service {
   from: number;
   duration: string;
   image: string;
+  includes: string[];
 }
 
 export interface GalleryItem {

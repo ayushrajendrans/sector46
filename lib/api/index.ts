@@ -13,6 +13,8 @@ import services from "@/lib/data/services.json";
 import gallery from "@/lib/data/gallery.json";
 import brands from "@/lib/data/brands.json";
 import sizeGuides from "@/lib/data/size-guides.json";
+import bikes from "@/lib/data/bikes.json";
+import { rankProducts } from "@/lib/shop/search";
 
 const PRODUCTS = productsData as unknown as Product[];
 
@@ -73,18 +75,7 @@ export async function getBrands(): Promise<string[]> {
 
 // TODO: Phase 2 – connect to API (search endpoint / Algolia / Meilisearch)
 export async function searchProducts(query: string, limit = 8): Promise<Product[]> {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const words = q.split(/\s+/);
-  return PRODUCTS.map((p) => {
-    const hay = [p.name, p.brand, p.category, p.subcategory, ...p.tags].join(" ").toLowerCase();
-    const score = words.reduce((n, w) => n + (hay.includes(w) ? (p.name.toLowerCase().includes(w) ? 3 : 1) : -10), 0);
-    return { p, score };
-  })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.p);
+  return rankProducts(PRODUCTS, query, limit);
 }
 
 // TODO: Phase 2 – connect to API (recommendations)
@@ -157,4 +148,11 @@ export async function getSizeGuide(product: Product): Promise<SizeGuide | null> 
 
 export async function getAllProductSlugs(): Promise<string[]> {
   return PRODUCTS.map((p) => p.slug);
+}
+
+export type BikeCatalog = Record<string, string[]>;
+
+// TODO: Phase 2 – connect to API (vehicle fitment database)
+export async function getBikeCatalog(): Promise<BikeCatalog> {
+  return bikes as BikeCatalog;
 }

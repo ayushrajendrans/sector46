@@ -6,7 +6,7 @@ import Link from "next/link";
 export function BrandWall({ brands }: { brands: string[] }) {
   return (
     <section className="container-x py-24 md:py-32" aria-labelledby="brands-title">
-      <SectionHeading label="Shop by brand" sub="Authorised & genuine — always" title="The names riders trust" highlight={["trust"]} />
+      <SectionHeading id="brands-title" label="Shop by brand" sub="Authorised & genuine — always" title="The names riders trust" highlight={["trust"]} />
       <Reveal as="ul" className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-6" stagger={0.03} y={20}>
         {brands.map((b) => (
           <li key={b} data-reveal className="border-b border-r border-line">
