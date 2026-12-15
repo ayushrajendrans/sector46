@@ -1,0 +1,10 @@
+[
+  { "id": "g1", "image": "/media/photos/superbike-lime.webp", "caption": "Lime on black. Fresh out of detailing.", "ratio": "1/1" },
+  { "id": "g2", "image": "/media/photos/tyre-dust.webp", "caption": "Weekend dirt run, Ponmudi.", "ratio": "5/9" },
+  { "id": "g3", "image": "/media/photos/chain-sprocket.webp", "caption": "New 520 kit going on.", "ratio": "4/3" },
+  { "id": "g4", "image": "/media/photos/rider-smoke.webp", "caption": "Night shift.", "ratio": "5/3" },
+  { "id": "g5", "image": "/media/photos/superbike-street.webp", "caption": "Rain-washed streets, dry tyres.", "ratio": "1/1" },
+  { "id": "g6", "image": "/media/photos/bike-blue-workshop.webp", "caption": "Custom paint, final checks.", "ratio": "7/5" },
+  { "id": "g7", "image": "/media/photos/wheel-brake.webp", "caption": "Braking upgrade done right.", "ratio": "3/2" },
+  { "id": "g8", "image": "/media/photos/superbike-studio.webp", "caption": "Studio session.", "ratio": "1/1" }
+]

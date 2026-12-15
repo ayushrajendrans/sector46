@@ -52,3 +52,28 @@ export interface Product {
   compatibility?: { make: string; model: string; years: number[] }[];
   description: string;
 }
+
+export interface Service {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  from: number;
+  duration: string;
+  image: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  image: string;
+  caption: string;
+  ratio: string;
+}
+
+export interface ProductQuery {
+  category?: CategorySlug;
+  tag?: string;
+  brand?: string;
+  limit?: number;
+  exclude?: string[];
+}

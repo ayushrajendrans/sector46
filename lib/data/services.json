@@ -1,0 +1,6 @@
+[
+  { "slug": "servicing", "name": "Servicing", "tagline": "Periodic & major service", "description": "OEM-schedule servicing for superbikes and premium twins — synthetic oils, torque-spec'd hardware and a full 46-point inspection.", "from": 2499, "duration": "Same day", "image": "/media/photos/mechanic-engine.webp" },
+  { "slug": "diagnostics", "name": "Diagnostics", "tagline": "ECU scan · electrical · NVH", "description": "Dealer-level ECU scans, fault tracing and test-ride diagnosis. We find the real problem before we touch a spanner.", "from": 999, "duration": "1–2 hrs", "image": "/media/photos/engine-chrome.webp" },
+  { "slug": "upgrades", "name": "Performance Upgrades", "tagline": "Exhaust · intake · suspension · tune", "description": "Exhausts, intakes, quickshifters, suspension set-up and dyno-verified ECU maps — power you can feel and prove.", "from": 4999, "duration": "1–3 days", "image": "/media/photos/exhaust-headers.webp" },
+  { "slug": "restoration", "name": "Restoration", "tagline": "Frame-up rebuilds", "description": "Classic and cafe rebuilds done properly: strip-down, powder coat, engine rebuild and period-correct finishing.", "from": 49999, "duration": "4–10 weeks", "image": "/media/photos/cafe-racer.webp" }
+]

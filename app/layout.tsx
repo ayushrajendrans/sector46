@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Cursor } from "@/components/layout/Cursor";
+import { Toaster } from "@/components/ui/Toaster";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { getNavigation, getSiteConfig } from "@/lib/api";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer groups={nav.footer} site={site} />
         </SmoothScroll>
         <Cursor />
+        <Toaster />
       </body>
     </html>
   );

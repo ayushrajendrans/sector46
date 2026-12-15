@@ -9,7 +9,7 @@ npm run build && npm start
 ## Build status
 - [x] **Stage 1** — setup, brand tokens, fonts, header / mobile menu / footer, Lenis, custom cursor
 - [x] Stage 2 — 3D hero (`HERO_MODE = 'sequence' | 'realtime'`)
-- [ ] Stage 3 — homepage sections
+- [x] Stage 3 — homepage sections
 - [ ] Stage 4 — shop, product page, cart drawer
 - [ ] Stage 5 — checkout UI, services, about, contact, account, search, 404
 - [ ] Stage 6 — polish, performance, a11y
