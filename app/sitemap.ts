@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllProductSlugs, getCategories } from "@/lib/api";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.in";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [slugs, cats] = await Promise.all([getAllProductSlugs(), getCategories()]);

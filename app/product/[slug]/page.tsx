@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 type Params = Promise<{ slug: string }>;
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.in";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.vercel.app";
 
 export async function generateStaticParams() {
   return (await getAllProductSlugs()).map((slug) => ({ slug }));

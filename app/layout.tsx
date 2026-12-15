@@ -28,7 +28,7 @@ const poppins = localFont({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.in";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sector46.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
