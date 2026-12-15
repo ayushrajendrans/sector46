@@ -1,9 +1,9 @@
-import { ButtonLink, Button, ArrowIcon } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { Hero } from "@/components/sections/Hero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SpeedStripes } from "@/components/ui/SpeedStripes";
 import { SPattern } from "@/components/ui/SPattern";
 import { Logo } from "@/components/ui/Logo";
-import { ChainLinkIcon } from "@/components/ui/Icons";
 import { getCategories } from "@/lib/api";
 
 /**
@@ -15,37 +15,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* ── Hero stand-in ─────────────────────────────── */}
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden pb-[12vh]" style={{ paddingTop: "var(--header-h)" }}>
-        <SPattern opacity={0.05} scale={0.09} />
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(27,86,226,0.18),transparent_55%),radial-gradient(ellipse_at_85%_70%,rgba(239,249,82,0.08),transparent_45%)]" />
-        {/* diagonal speed stripes */}
-        <div aria-hidden className="absolute -top-20 right-[18%] flex h-[140%] gap-3 skew-x-[-28deg] opacity-90 max-md:right-[-10%]">
-          <span className="block w-6 bg-lime md:w-10" />
-          <span className="block w-2.5 bg-blue md:w-4" />
-        </div>
-
-        <div className="container-x relative">
-          <SectionLabel className="mb-8" sub="Premium performance garage · Thiruvananthapuram">Racing DNA</SectionLabel>
-          <h1 className="h1 text-[clamp(2.25rem,5.4vw,8.75rem)]">
-            Master the machine
-            <br />
-            <span className="text-lime">Rule the roads</span>
-          </h1>
-          <p className="body mt-8 max-w-xl text-white/75">
-            Premium riding gear, performance parts and specialist servicing for high-performance motorcycles.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/shop" size="lg" icon={<ArrowIcon />}>Shop Now</ButtonLink>
-            <ButtonLink href="/services#book" size="lg" variant="outline">Book a Service</ButtonLink>
-          </div>
-        </div>
-
-        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-white/70">
-          <ChainLinkIcon width={14} height={24} className="text-lime" />
-          <span className="label !text-[10px]">Scroll</span>
-        </div>
-      </section>
+      <Hero />
 
       {/* ── Design system board ──────────────────────── */}
       <section className="relative border-t border-line bg-ink-900 py-24 md:py-32">

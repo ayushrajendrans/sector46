@@ -21,3 +21,14 @@ export function useHydrated() {
   useEffect(() => setH(true), []);
   return h;
 }
+
+/** requestIdleCallback with a setTimeout fallback (Safari). Returns a cancel function. */
+export function onIdle(cb: () => void, timeout = 500): () => void {
+  const w = window as Window & typeof globalThis;
+  if (typeof w.requestIdleCallback === "function") {
+    const id = w.requestIdleCallback(cb, { timeout });
+    return () => w.cancelIdleCallback(id);
+  }
+  const id = setTimeout(cb, Math.min(timeout, 200));
+  return () => clearTimeout(id);
+}
