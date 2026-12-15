@@ -91,7 +91,7 @@ export function ProductCard({ product, className, priority, sizes = "(max-width:
         </div>
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="mt-4 flex flex-col gap-1.5 lg:flex-row lg:items-start lg:justify-between lg:gap-3">
         <div className="min-w-0">
           <p className="label text-white/50">{product.brand}</p>
           <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug text-white">
@@ -100,7 +100,7 @@ export function ProductCard({ product, className, priority, sizes = "(max-width:
             </Link>
           </h3>
         </div>
-        <Price price={product.price} compareAt={product.compareAtPrice} className="shrink-0 flex-col items-end !gap-0.5" />
+        <Price price={product.price} compareAt={product.compareAtPrice} className="shrink-0 lg:flex-col lg:items-end lg:!gap-0.5" />
       </div>
     </article>
   );

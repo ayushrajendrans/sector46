@@ -4,6 +4,7 @@ import "./globals.css";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Cursor } from "@/components/layout/Cursor";
 import { Toaster } from "@/components/ui/Toaster";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { getNavigation, getSiteConfig } from "@/lib/api";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </SmoothScroll>
         <Cursor />
         <Toaster />
+        <CartDrawer />
       </body>
     </html>
   );

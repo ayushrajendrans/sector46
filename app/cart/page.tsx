@@ -1,8 +1,10 @@
-import { StagePlaceholder } from "@/components/sections/StagePlaceholder";
+import type { Metadata } from "next";
+import { getProducts } from "@/lib/api";
+import { CartView } from "@/components/cart/CartView";
 
-export const metadata = { title: "Cart" };
+export const metadata: Metadata = { title: "Cart", robots: { index: false } };
 
-// TODO Stage 4: replace with the real page.
-export default function Page() {
-  return <StagePlaceholder title="Cart" stage={4} />;
+export default async function CartPage() {
+  const suggestions = await getProducts({ tag: "bestseller", limit: 4 });
+  return <CartView suggestions={suggestions} />;
 }

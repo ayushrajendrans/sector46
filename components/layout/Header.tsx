@@ -101,10 +101,20 @@ export function Header({ nav, site }: { nav: NavLink[]; site: SiteConfig }) {
             <IconLink href="/account" label="Account" desktopOnly>
               <UserIcon />
             </IconLink>
-            {/* TODO Stage 4: open the cart drawer (useUI.open("cart")) */}
-            <IconLink href="/cart" label="Cart" count={hydrated ? cartCount : 0}>
+            <button
+              type="button"
+              onClick={() => toggle("cart")}
+              aria-label={`Cart${hydrated && cartCount ? ` (${cartCount})` : ""}`}
+              aria-expanded={panel === "cart"}
+              className="relative inline-flex h-11 w-11 items-center justify-center text-white/85 transition-colors hover:text-lime"
+            >
               <BagIcon />
-            </IconLink>
+              {hydrated && !!cartCount && (
+                <span className="cut-br absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center bg-lime px-1 font-display text-[10px] font-bold leading-none text-black [--cut:5px]">
+                  {cartCount > 99 ? "99" : cartCount}
+                </span>
+              )}
+            </button>
 
             <button
               type="button"

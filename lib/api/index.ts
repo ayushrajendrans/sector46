@@ -4,7 +4,7 @@
  * Phase 2: replace each function body with a real API call
  * (Medusa / Shopify Storefront / Supabase). Signatures stay the same.
  */
-import type { Category, CategorySlug, GalleryItem, NavGroup, NavLink, Product, ProductQuery, Service, SiteConfig } from "@/lib/types";
+import type { Category, CategorySlug, GalleryItem, NavGroup, NavLink, Product, ProductQuery, Review, Service, SiteConfig } from "@/lib/types";
 import site from "@/lib/data/site.json";
 import categories from "@/lib/data/categories.json";
 import navigation from "@/lib/data/navigation.json";
@@ -12,6 +12,7 @@ import productsData from "@/lib/data/products.json";
 import services from "@/lib/data/services.json";
 import gallery from "@/lib/data/gallery.json";
 import brands from "@/lib/data/brands.json";
+import sizeGuides from "@/lib/data/size-guides.json";
 
 const PRODUCTS = productsData as unknown as Product[];
 
@@ -68,4 +69,92 @@ export async function getGallery(): Promise<GalleryItem[]> {
 // TODO: Phase 2 – connect to API
 export async function getBrands(): Promise<string[]> {
   return brands;
+}
+
+// TODO: Phase 2 – connect to API (search endpoint / Algolia / Meilisearch)
+export async function searchProducts(query: string, limit = 8): Promise<Product[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const words = q.split(/\s+/);
+  return PRODUCTS.map((p) => {
+    const hay = [p.name, p.brand, p.category, p.subcategory, ...p.tags].join(" ").toLowerCase();
+    const score = words.reduce((n, w) => n + (hay.includes(w) ? (p.name.toLowerCase().includes(w) ? 3 : 1) : -10), 0);
+    return { p, score };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.p);
+}
+
+// TODO: Phase 2 – connect to API (recommendations)
+export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
+  const same = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category);
+  const other = PRODUCTS.filter((p) => p.id !== product.id && p.category !== product.category && p.tags.some((t) => product.tags.includes(t)));
+  return [...same, ...other].slice(0, limit);
+}
+
+// TODO: Phase 2 – connect to API (bundles / order co-occurrence)
+export async function getFrequentlyBoughtTogether(product: Product): Promise<Product[]> {
+  const pairs: Record<string, string[]> = {
+    helmets: ["riding-gear", "accessories"],
+    "riding-gear": ["helmets", "riding-gear"],
+    "spare-parts": ["spare-parts", "accessories"],
+    accessories: ["accessories", "spare-parts"],
+    apparel: ["apparel", "accessories"],
+  };
+  const want = pairs[product.category];
+  const picks: Product[] = [];
+  for (const cat of want) {
+    const p = PRODUCTS.find((x) => x.category === cat && x.id !== product.id && !picks.includes(x) && x.stock > 0);
+    if (p) picks.push(p);
+  }
+  return picks;
+}
+
+const NAMES = [["Arjun", "Kochi"], ["Nikhil", "Thiruvananthapuram"], ["Sreya", "Kozhikode"], ["Rahul", "Bengaluru"], ["Fathima", "Thrissur"], ["Vishnu", "Kollam"], ["Aditya", "Chennai"], ["Meera", "Kottayam"]];
+const BIKES = ["KTM 390 Duke", "Triumph Street Triple", "Kawasaki Z900", "RE Interceptor 650", "BMW G 310 R", "Ninja 650"];
+const LINES = [
+  ["Worth every rupee", "Fit and finish are spot on. Used it through a full monsoon week — no complaints."],
+  ["Excellent quality", "Feels premium in hand and the team at Sector 46 helped me pick the right size."],
+  ["Great for touring", "Did Trivandrum to Munnar and back. Comfortable all day, zero fatigue."],
+  ["Solid upgrade", "Noticeable difference from stock. Fitment was straightforward."],
+  ["Runs slightly small", "Quality is great but I'd size up if you're between sizes."],
+];
+
+// TODO: Phase 2 – connect to API (reviews provider)
+export async function getReviews(product: Product, limit = 4): Promise<Review[]> {
+  const seed = [...product.id].reduce((n, c) => n + c.charCodeAt(0), 0);
+  return Array.from({ length: limit }, (_, i) => {
+    const [author, city] = NAMES[(seed + i * 3) % NAMES.length];
+    const [title, body] = LINES[(seed + i) % LINES.length];
+    const rating = i === limit - 1 && product.rating < 4.6 ? 4 : 5 - ((seed + i) % 3 === 0 ? 1 : 0);
+    const d = new Date(2026, 10 - i, 3 + ((seed * (i + 1)) % 24));
+    return {
+      id: `${product.id}-r${i}`,
+      author,
+      city,
+      rating,
+      title,
+      body,
+      date: d.toISOString().slice(0, 10),
+      verified: (seed + i) % 4 !== 0,
+      bike: BIKES[(seed + i * 5) % BIKES.length],
+    };
+  });
+}
+
+export type SizeGuide = { title: string; note: string; columns: string[]; rows: string[][] };
+
+// TODO: Phase 2 – connect to API (CMS)
+export async function getSizeGuide(product: Product): Promise<SizeGuide | null> {
+  const g = sizeGuides as Record<string, SizeGuide>;
+  if (product.category === "helmets") return g.helmets;
+  if (product.category === "riding-gear") return g[product.subcategory] ?? null;
+  if (product.category === "apparel" && product.sizes.length > 1) return g.jackets;
+  return null;
+}
+
+export async function getAllProductSlugs(): Promise<string[]> {
+  return PRODUCTS.map((p) => p.slug);
 }

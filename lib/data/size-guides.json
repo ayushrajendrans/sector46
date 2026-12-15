@@ -1,0 +1,32 @@
+{
+  "helmets": {
+    "title": "Helmet size guide",
+    "note": "Measure around your head, 2 cm above the eyebrows and ears. Between sizes? Pick the smaller — liners bed in.",
+    "columns": ["Size", "Head (cm)", "Head (in)"],
+    "rows": [["XS", "53–54", "20.9–21.3"], ["S", "55–56", "21.7–22.0"], ["M", "57–58", "22.4–22.8"], ["L", "59–60", "23.2–23.6"], ["XL", "61–62", "24.0–24.4"], ["XXL", "63–64", "24.8–25.2"]]
+  },
+  "jackets": {
+    "title": "Jacket size guide",
+    "note": "Measure your chest at the fullest point with arms relaxed. Riding position needs a little extra sleeve.",
+    "columns": ["Size", "Chest (cm)", "Waist (cm)", "Sleeve (cm)"],
+    "rows": [["S", "92–96", "78–82", "62"], ["M", "97–101", "83–87", "63"], ["L", "102–106", "88–92", "64"], ["XL", "107–112", "93–98", "65"], ["XXL", "113–118", "99–104", "66"], ["3XL", "119–124", "105–110", "67"]]
+  },
+  "gloves": {
+    "title": "Glove size guide",
+    "note": "Measure around your palm just below the knuckles, excluding the thumb.",
+    "columns": ["Size", "Palm (cm)", "Length (cm)"],
+    "rows": [["S", "19–20", "17.5"], ["M", "21–22", "18.5"], ["L", "23–24", "19.5"], ["XL", "25–26", "20.5"], ["XXL", "27–28", "21.5"]]
+  },
+  "boots": {
+    "title": "Boot size guide",
+    "note": "Measure your foot heel-to-toe standing, in riding socks.",
+    "columns": ["UK", "EU", "Foot (cm)"],
+    "rows": [["6", "40", "25.0"], ["7", "41", "25.8"], ["8", "42", "26.5"], ["9", "43", "27.3"], ["10", "44", "28.0"], ["11", "45", "28.8"]]
+  },
+  "pants": {
+    "title": "Pants size guide",
+    "note": "Measure your natural waist and inseam. Pants sit higher at the back for riding.",
+    "columns": ["Size", "Waist (cm)", "Hip (cm)", "Inseam (cm)"],
+    "rows": [["30", "76–79", "94–97", "80"], ["32", "80–84", "98–101", "81"], ["34", "85–89", "102–105", "82"], ["36", "90–94", "106–109", "83"], ["38", "95–99", "110–113", "84"]]
+  }
+}

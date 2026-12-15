@@ -77,3 +77,15 @@ export interface ProductQuery {
   limit?: number;
   exclude?: string[];
 }
+
+export interface Review {
+  id: string;
+  author: string;
+  city: string;
+  rating: number;
+  title: string;
+  body: string;
+  date: string;
+  verified: boolean;
+  bike?: string;
+}
