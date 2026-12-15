@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getBikeCatalog, getServices } from "@/lib/api";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Parallax } from "@/components/ui/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
 import { ButtonLink, ArrowIcon } from "@/components/ui/Button";
@@ -31,7 +32,9 @@ export default async function ServicesPage() {
     <>
       {/* hero */}
       <section className="relative flex min-h-[78svh] items-end overflow-hidden pb-16 md:pb-24" style={{ paddingTop: "var(--header-h)" }}>
-        <Image src="/media/photos/mechanic-engine.webp" alt="" fill priority sizes="100vw" className="object-cover grayscale" />
+        <Parallax amount={10}>
+          <Image src="/media/photos/mechanic-engine.webp" alt="" fill priority sizes="100vw" className="object-cover grayscale" />
+        </Parallax>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
         <div aria-hidden className="absolute bottom-0 right-[8%] flex h-2/3 gap-2 skew-x-[-28deg] max-md:hidden">
           <span className="w-4 bg-lime" />
@@ -117,7 +120,7 @@ export default async function ServicesPage() {
             <p className="mt-5 max-w-md text-white/70">
               Ten weeks, a full strip-down, powder-coated frame and a rebuilt engine. Drag the handle to see the difference.
             </p>
-            <p className="mt-4 text-[12px] text-white/40">Placeholder imagery — swap for real job photos.</p>
+            <p className="mt-4 text-[12px] text-white/55">Placeholder imagery — swap for real job photos.</p>
           </div>
           <BeforeAfter before="/media/photos/cafe-racer.webp" after="/media/photos/cafe-racer.webp" beforeClass="grayscale sepia brightness-[.55] contrast-[.8] blur-[1px]" alt="Cafe racer restoration" />
         </div>

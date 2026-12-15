@@ -5,8 +5,9 @@
  */
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PresentationControls, useGLTF } from "@react-three/drei";
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { isSoftwareGL } from "@/lib/gpu";
 
 function carbonTexture() {
   const c = document.createElement("canvas");
@@ -135,10 +136,11 @@ function GLBModel({ url }: { url: string }) {
 
 export default function HelmetScene({ model, active }: { model?: string | null; active: boolean }) {
   const useGlb = !!model && model.endsWith(".glb");
+  const [low] = useState(() => isSoftwareGL());
   return (
     <Canvas
       dpr={[1, 1.5]}
-      frameloop={active ? "always" : "never"}
+      frameloop={low ? "demand" : active ? "always" : "never"}
       camera={{ position: [0, 0.5, 4.8], fov: 32 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {

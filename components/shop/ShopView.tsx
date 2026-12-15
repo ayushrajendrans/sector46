@@ -163,6 +163,7 @@ export function ShopView({
             </label>
           </div>
 
+          <h2 className="sr-only">Products</h2>
           {/* grid */}
           {loading ? (
             <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 2xl:grid-cols-4" aria-busy="true" aria-label="Loading products">
@@ -261,7 +262,7 @@ function CatTab({ href, active, label, count }: { href: string; active: boolean;
       )}
     >
       {label}
-      <span className={active ? "text-black/50" : "text-white/35"}>{count}</span>
+      <span className={active ? "text-black/70" : "text-white/55"}>{count}</span>
     </Link>
   );
 }

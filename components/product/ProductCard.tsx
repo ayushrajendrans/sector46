@@ -84,7 +84,7 @@ export function ProductCard({ product, className, priority, sizes = "(max-width:
             type="button"
             disabled={out}
             onClick={quickAdd}
-            className="cut-br flex h-11 w-full items-center justify-center bg-lime font-display text-[11px] font-bold uppercase tracking-[0.16em] text-black transition-colors hover:bg-white disabled:bg-ink-600 disabled:text-white/40 [--cut:10px]"
+            className="cut-br flex h-11 w-full items-center justify-center bg-lime font-display text-[11px] font-bold uppercase tracking-[0.16em] text-black transition-colors hover:bg-white disabled:bg-ink-600 disabled:text-white/55 [--cut:10px]"
           >
             {out ? "Notify me" : "Quick add +"}
           </button>

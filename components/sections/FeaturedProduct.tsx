@@ -73,7 +73,7 @@ export function FeaturedProduct({ product }: { product: Product }) {
             <dl data-reveal className="mt-8 grid grid-cols-2 gap-px overflow-hidden bg-line">
               {specs.map(([k, v]) => (
                 <div key={k} className="bg-ink-900 p-4">
-                  <dt className="label text-white/45">{k}</dt>
+                  <dt className="label text-white/55">{k}</dt>
                   <dd className="mt-1.5 text-[14px] text-white">{v}</dd>
                 </div>
               ))}

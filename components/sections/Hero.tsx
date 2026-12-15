@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,6 +14,8 @@ import { ChainLinkIcon } from "@/components/ui/Icons";
 import { HERO_MODE, HERO_SCROLL_LENGTH } from "@/lib/config";
 import { createProgress } from "@/lib/heroProgress";
 import { onIdle, useMediaQuery, useReducedMotion } from "@/lib/hooks";
+import { onIntroDone } from "@/lib/intro";
+import { isSoftwareGL } from "@/lib/gpu";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -31,7 +34,11 @@ export function Hero() {
 
   // mount the heavy layer after first paint / idle
   useEffect(() => {
-    return onIdle(() => setMount3d(true), 900);
+    return onIdle(() => {
+      const low = HERO_MODE === "realtime" && isSoftwareGL();
+      // no GPU → keep the pre-rendered poster, skip WebGL entirely
+      if (!low) setMount3d(true);
+    }, 900);
   }, []);
 
   // pause rendering when the hero is off-screen
@@ -52,7 +59,7 @@ export function Hero() {
       }
 
       // ── Intro: speed-stripe sweep → letter-by-letter headline → sub + CTAs
-      const intro = gsap.timeline({ delay: 0.25 });
+      const intro = gsap.timeline({ delay: 0.15, paused: true });
       intro
         .fromTo(
           q("[data-sweep]"),
@@ -62,19 +69,20 @@ export function Hero() {
         .set(q("[data-sweep]"), { autoAlpha: 0 })
         .from(q("[data-label]"), { autoAlpha: 0, x: -16, duration: 0.6, ease: "power3.out" }, 0.55)
         .from(q(".char"), { yPercent: 115, rotate: 6, duration: 0.9, ease: "expo.out", stagger: 0.022 }, 0.6)
-        .from(q("[data-hero-fade]"), { autoAlpha: 0, y: 24, duration: 0.8, ease: "power3.out", stagger: 0.1 }, 1.15)
+        .from(q("[data-hero-fade]"), { autoAlpha: 0, y: 24, duration: 0.8, ease: "power3.out", stagger: 0.1 }, 0.45)
         .from(q("[data-stripes]"), { scaleY: 0, transformOrigin: "50% 100%", duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.9);
+
+      const offIntro = onIntroDone(() => intro.play());
 
       // ── Scroll: pin + scrub (drives the 3D / sequence through `progress`)
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: root.current,
+          // CSS-sticky "pin": the section is tall from first paint, so nothing shifts when JS loads
           start: "top top",
-          end: () => `+=${window.innerHeight * HERO_SCROLL_LENGTH}`,
-          pin: true,
+          end: "bottom bottom",
           scrub: 0.6,
-          anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             progress.value = self.progress;
@@ -89,6 +97,7 @@ export function Hero() {
         .to(q("[data-midline]"), { autoAlpha: 0, y: -30, duration: 0.12 }, 0.56)
         .fromTo(q("[data-end]"), { autoAlpha: 0, scale: 0.86 }, { autoAlpha: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 0.76)
         .to({}, { duration: 0.04 }, 0.96);
+      return () => offIntro();
     },
     { scope: root, dependencies: [reduced] }
   );
@@ -96,16 +105,15 @@ export function Hero() {
   const Layer = HERO_MODE === "sequence" ? ScrollSequence : ChainCanvas;
 
   return (
-    <section ref={root} aria-label="Sector 46 — Master the machine, rule the roads" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-black">
-      {/* Poster (paints instantly, fades when the 3D is ready) */}
-      <div
-        aria-hidden
-        className={clsx("absolute inset-0 transition-opacity duration-1000", ready ? "opacity-0" : "opacity-100")}
-        style={{
-          background:
-            "radial-gradient(ellipse 55% 60% at 68% 52%, rgba(120,125,135,.16), transparent 60%), radial-gradient(ellipse 40% 40% at 30% 40%, rgba(239,249,82,.06), transparent 60%), radial-gradient(ellipse 40% 50% at 85% 70%, rgba(27,86,226,.12), transparent 60%), #000",
-        }}
-      />
+    <section
+      ref={root}
+      aria-label="Sector 46 — Master the machine, rule the roads"
+      className="relative h-[var(--hero-h)] bg-black motion-reduce:h-[100svh]"
+      style={{ "--hero-h": `${(1 + HERO_SCROLL_LENGTH) * 100}svh` } as React.CSSProperties}
+    >
+      <div className="sticky top-0 h-[100svh] min-h-[560px] overflow-hidden">
+      {/* Poster: a pre-rendered frame of the chain — paints instantly, stays when there's no GPU */}
+      <HeroPoster hidden={ready} />
 
       {/* 3D / sequence layer */}
       <div className={clsx("absolute inset-0 transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
@@ -136,7 +144,7 @@ export function Hero() {
           <div data-label>
             <SectionLabel className="mb-7" sub="Premium performance garage · Thiruvananthapuram">Racing DNA</SectionLabel>
           </div>
-          <h1 className="h1 max-w-[16ch] text-[clamp(2.25rem,6.1vw,8.75rem)]" aria-label="Master the machine, rule the roads">
+          <h1 className="h1 max-w-[16ch] text-[clamp(2.25rem,5.7vw,7.5rem)]" aria-label="Master the machine, rule the roads">
             <SplitChars text="MASTER THE MACHINE" />
             <SplitChars text="RULE THE ROADS" className="text-lime" />
           </h1>
@@ -173,6 +181,20 @@ export function Hero() {
         <ChainLinkIcon width={14} height={24} className="animate-[chainbob_1.8s_ease-in-out_infinite] text-lime" />
         <span className="label !text-[10px]">Scroll</span>
       </div>
+      </div>
     </section>
+  );
+}
+
+function HeroPoster({ hidden }: { hidden: boolean }) {
+  const common = { alt: "", sizes: "100vw", priority: true, quality: 70 } as const;
+  const { props: desk } = getImageProps({ ...common, src: "/media/hero-poster-desktop.webp", width: 1921, height: 1201 });
+  const { props: mob } = getImageProps({ ...common, src: "/media/hero-poster-mobile.webp", width: 780, height: 1688 });
+  return (
+    <picture className={clsx("absolute inset-0 transition-opacity duration-1000", hidden ? "opacity-0" : "opacity-100")}>
+      <source media="(max-width: 767px)" srcSet={mob.srcSet} sizes="100vw" />
+      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      <img {...desk} className="h-full w-full object-cover" />
+    </picture>
   );
 }

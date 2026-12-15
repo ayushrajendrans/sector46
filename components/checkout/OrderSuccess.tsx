@@ -71,7 +71,7 @@ export function OrderSuccess() {
                     <Image src={l.image} alt="" fill sizes="48px" className="object-cover" />
                   </div>
                   <p className="flex-1 text-[13px]">
-                    {l.name} <span className="text-white/45">× {l.qty}</span>
+                    {l.name} <span className="text-white/55">× {l.qty}</span>
                   </p>
                   <p className="font-display text-[13px] font-bold">{formatINR(l.price * l.qty)}</p>
                 </li>
@@ -81,7 +81,7 @@ export function OrderSuccess() {
               <span className="label">Total paid</span>
               <span className="font-display text-2xl font-bold text-lime">{formatINR(order.total)}</span>
             </div>
-            <p className="mt-2 text-[12px] text-white/45">
+            <p className="mt-2 text-[12px] text-white/55">
               {order.payment} · {order.delivery}
             </p>
           </motion.div>

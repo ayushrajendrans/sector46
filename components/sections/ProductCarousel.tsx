@@ -32,6 +32,7 @@ export function ProductCarousel({ tabs }: { tabs: Tab[] }) {
     cancelAnimationFrame(d.raf);
     d.down = true;
     d.moved = false;
+    track.current.dataset.dragged = "";
     d.x = e.clientX;
     d.left = track.current.scrollLeft;
     d.last = e.clientX;
@@ -42,7 +43,10 @@ export function ProductCarousel({ tabs }: { tabs: Tab[] }) {
     const d = drag.current;
     if (!d.down || !track.current) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
+    if (Math.abs(dx) > 4 && !d.moved) {
+      d.moved = true;
+      track.current.dataset.dragged = "true";
+    }
     track.current.scrollLeft = d.left - dx;
     d.v = e.clientX - d.last;
     d.last = e.clientX;
@@ -66,8 +70,9 @@ export function ProductCarousel({ tabs }: { tabs: Tab[] }) {
     if (drag.current.moved) {
       e.preventDefault();
       e.stopPropagation();
-      drag.current.moved = false;
     }
+    drag.current.moved = false;
+    if (track.current) track.current.dataset.dragged = "";
   };
   const step = (dir: 1 | -1) => {
     const el = track.current;
@@ -78,7 +83,7 @@ export function ProductCarousel({ tabs }: { tabs: Tab[] }) {
 
   return (
     <section className="relative py-24 md:py-36" aria-labelledby="rail-title">
-      <div className="container-x mb-10 flex flex-col gap-8 md:mb-14 md:flex-row md:items-end md:justify-between">
+      <div className="container-x mb-10 flex flex-col gap-8 md:mb-14 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <SectionLabel sub="Fresh in the garage this month">The drop</SectionLabel>
           <RevealText id="rail-title" text="Built for performance" highlight={["performance"]} className="h2 mt-6" />

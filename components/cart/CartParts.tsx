@@ -33,7 +33,7 @@ export function CartLineItem({ line, compact }: { line: CartLine; compact?: bool
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="label text-white/45">{line.brand}</p>
+            <p className="label text-white/55">{line.brand}</p>
             <Link href={`/product/${line.slug}`} className="mt-1 line-clamp-2 text-[14px] font-medium leading-snug hover:text-lime">
               {line.name}
             </Link>

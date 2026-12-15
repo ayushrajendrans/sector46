@@ -166,7 +166,7 @@ export function ProductBuyBox({ product, sizeGuide, bikes }: { product: Product;
         </span>
       </a>
       <Price price={product.price} compareAt={product.compareAtPrice} size="lg" className="mt-6" />
-      <p className="mt-1 text-[12px] text-white/45">Inclusive of all taxes</p>
+      <p className="mt-1 text-[12px] text-white/55">Inclusive of all taxes</p>
 
       {product.colors.length > 0 && (
         <fieldset className="mt-8">
@@ -303,7 +303,7 @@ export function ProductBuyBox({ product, sizeGuide, bikes }: { product: Product;
               ))}
             </tbody>
           </table>
-          <p className="mt-6 text-[12px] text-white/45">Still unsure? Visit the garage in Thiruvananthapuram — we&apos;ll fit you properly.</p>
+          <p className="mt-6 text-[12px] text-white/55">Still unsure? Visit the garage in Thiruvananthapuram — we&apos;ll fit you properly.</p>
         </Modal>
       )}
     </div>
@@ -340,7 +340,7 @@ function FitChecker({ compat, bikes }: { compat: NonNullable<Product["compatibil
             ✕ Doesn&apos;t fit — <Link href={`/shop/spare-parts?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}`} className="text-lime underline">see parts that do</Link>
           </p>
         )}
-        {result === null && <p className="text-[12px] text-white/45">Fits: {[...new Set(compat.map((c) => `${c.make} ${c.model}`))].join(", ")}</p>}
+        {result === null && <p className="text-[12px] text-white/55">Fits: {[...new Set(compat.map((c) => `${c.make} ${c.model}`))].join(", ")}</p>}
       </div>
     </fieldset>
   );
@@ -349,7 +349,7 @@ function FitChecker({ compat, bikes }: { compat: NonNullable<Product["compatibil
 function FitSelect({ label, value, onChange, options, disabled }: { label: string; value: string; onChange: (v: string) => void; options: string[]; disabled?: boolean }) {
   return (
     <label className="block">
-      <span className="label mb-1.5 block text-[10px] text-white/45">{label}</span>
+      <span className="label mb-1.5 block text-[10px] text-white/55">{label}</span>
       <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="h-11 w-full appearance-none border border-line bg-black px-2.5 text-[13px] disabled:opacity-40">
         <option value="">Select</option>
         {options.map((o) => (
@@ -431,7 +431,7 @@ export function ProductTabs({ product, reviews }: { product: Product; reviews: R
           <dl className="grid max-w-3xl grid-cols-1 gap-px bg-line sm:grid-cols-2">
             {[["Brand", product.brand], ["Category", product.subcategory.replace("-", " ")], ...Object.entries(product.specs), ["SKU", product.id.toUpperCase()]].map(([k, v]) => (
               <div key={k} className="bg-black p-4">
-                <dt className="label text-white/45">{k}</dt>
+                <dt className="label text-white/55">{k}</dt>
                 <dd className="mt-1.5 capitalize text-white">{v}</dd>
               </div>
             ))}
@@ -485,7 +485,7 @@ export function ProductTabs({ product, reviews }: { product: Product; reviews: R
                     <p className="font-display text-[13px] font-bold uppercase">{r.title}</p>
                   </div>
                   <p className="mt-3 text-white/75">{r.body}</p>
-                  <p className="mt-3 text-[12px] text-white/45">
+                  <p className="mt-3 text-[12px] text-white/55">
                     {r.author}, {r.city} · {r.bike} · {new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     {r.verified && <span className="ml-2 text-lime">✓ Verified buyer</span>}
                   </p>
@@ -517,7 +517,7 @@ export function BoughtTogether({ product, others }: { product: Product; others: 
         <ul className="flex flex-wrap items-center gap-3">
           {all.map((p, i) => (
             <li key={p.id} className="flex items-center gap-3">
-              {i > 0 && <span className="font-display text-2xl text-white/30">+</span>}
+              {i > 0 && <span className="font-display text-2xl text-white/55">+</span>}
               <label className={clsx("group relative block w-32 cursor-pointer md:w-40", !on.includes(p.id) && "opacity-40")}>
                 <input
                   type="checkbox"

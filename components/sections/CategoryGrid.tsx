@@ -5,6 +5,7 @@ import type { Category } from "@/lib/types";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink, ArrowIcon } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { Parallax } from "@/components/ui/Parallax";
 
 // Bento layout (desktop): helmets is the hero tile.
 const LAYOUT: Record<string, string> = {
@@ -35,6 +36,7 @@ export function CategoryGrid({ categories }: { categories: (Category & { count: 
             data-cursor-label="VIEW"
             className={clsx("cut-br group relative block overflow-hidden bg-ink-800 [--cut:26px]", LAYOUT[c.slug])}
           >
+            <Parallax amount={6}>
             <Image
               src={c.image}
               alt=""
@@ -42,6 +44,7 @@ export function CategoryGrid({ categories }: { categories: (Category & { count: 
               sizes={c.slug === "helmets" ? "(max-width: 768px) 100vw, 58vw" : "(max-width: 768px) 100vw, 42vw"}
               className="object-cover grayscale transition-[transform,filter] duration-[1.2s] ease-out-expo group-hover:scale-[1.08] group-hover:grayscale-0"
             />
+            </Parallax>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
 
             {/* index */}

@@ -72,7 +72,7 @@ export function CartView({ suggestions }: { suggestions: Product[] }) {
               <Row k="Shipping" v={shipping ? formatINR(shipping) : "Free"} />
               <div className="border-t border-line pt-4">
                 <Row k="Total" v={formatINR(total)} big />
-                <p className="mt-1 text-[12px] text-white/45">Includes {formatINR(gst)} GST</p>
+                <p className="mt-1 text-[12px] text-white/55">Includes {formatINR(gst)} GST</p>
               </div>
             </dl>
 
@@ -84,7 +84,7 @@ export function CartView({ suggestions }: { suggestions: Product[] }) {
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="Coupon code"
                 aria-invalid={err}
-                className="h-11 min-w-0 flex-1 border border-line bg-black px-3 text-[14px] uppercase placeholder:normal-case placeholder:text-white/35 focus:border-lime focus:outline-none"
+                className="h-11 min-w-0 flex-1 border border-line bg-black px-3 text-[14px] uppercase placeholder:normal-case placeholder:text-white/55 focus:border-lime focus:outline-none"
               />
               <button type="submit" className="h-11 border border-line px-4 font-display text-[11px] font-bold uppercase tracking-[0.14em] hover:border-lime hover:text-lime">
                 Apply

@@ -8,7 +8,7 @@ export function Price({ price, compareAt, className, size = "md" }: { price: num
       <span className={clsx("text-lime", size === "lg" ? "text-3xl md:text-4xl" : size === "sm" ? "text-sm" : "text-base")}>{formatINR(price)}</span>
       {sale && (
         <>
-          <span className={clsx("text-white/40 line-through", size === "lg" ? "text-lg" : "text-xs")}>
+          <span className={clsx("text-white/55 line-through", size === "lg" ? "text-lg" : "text-xs")}>
             <span className="sr-only">was </span>
             {formatINR(compareAt!)}
           </span>

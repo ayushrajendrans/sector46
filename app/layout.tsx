@@ -5,10 +5,12 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Cursor } from "@/components/layout/Cursor";
 import { Toaster } from "@/components/ui/Toaster";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { SearchOverlay } from "@/components/layout/SearchOverlay";
+import { SearchLauncher } from "@/components/layout/SearchLauncher";
+import { Preloader } from "@/components/layout/Preloader";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { getCategories, getNavigation, getProducts, getSiteConfig } from "@/lib/api";
+import { getCategories, getNavigation, getSiteConfig } from "@/lib/api";
 
 // Self-hosted (same files as Google Fonts) — no build-time network fetch.
 const orbitron = localFont({
@@ -51,19 +53,29 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [nav, site, products, categories] = await Promise.all([getNavigation(), getSiteConfig(), getProducts(), getCategories()]);
+  const [nav, site, categories] = await Promise.all([getNavigation(), getSiteConfig(), getCategories()]);
   return (
-    <html lang="en-IN" className={`${orbitron.variable} ${poppins.variable}`}>
+    <html lang="en-IN" className={`${orbitron.variable} ${poppins.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          // skip the preloader on repeat visits / reduced motion before first paint
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('s46-preloaded')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-preload')}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
+        <Preloader />
         <SmoothScroll>
           <Header nav={nav.primary} site={site} />
           <main id="main">{children}</main>
           <Footer groups={nav.footer} site={site} />
         </SmoothScroll>
+        <PageTransition />
         <Cursor />
         <Toaster />
         <CartDrawer />
-        <SearchOverlay products={products} categories={categories} />
+        <SearchLauncher categories={categories} />
       </body>
     </html>
   );

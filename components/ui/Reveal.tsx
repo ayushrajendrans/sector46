@@ -1,11 +1,28 @@
 "use client";
 import { useRef, type ElementType, type ReactNode } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import clsx from "clsx";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
+
+/**
+ * One-shot reveal driven by IntersectionObserver (cheaper than a ScrollTrigger per element:
+ * no layout measuring on load/refresh).
+ */
+function whenVisible(el: Element, cb: () => void, margin = "0px 0px -12% 0px") {
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (e.isIntersecting) {
+        io.disconnect();
+        cb();
+      }
+    },
+    { rootMargin: margin }
+  );
+  io.observe(el);
+  return () => io.disconnect();
+}
 
 /** Masked word-by-word slide-up reveal when the text scrolls into view. */
 export function RevealText({
@@ -28,14 +45,9 @@ export function RevealText({
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.from(ref.current!.querySelectorAll(".w"), {
-        yPercent: 110,
-        duration: 1,
-        ease: "expo.out",
-        stagger: 0.05,
-        delay,
-        scrollTrigger: { trigger: ref.current, start: "top 85%", once: true },
-      });
+      const words = ref.current!.querySelectorAll(".w");
+      gsap.set(words, { yPercent: 110 });
+      return whenVisible(ref.current!, () => gsap.to(words, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.05, delay }));
     },
     { scope: ref }
   );
@@ -72,15 +84,10 @@ export function Reveal({
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const items = ref.current!.querySelectorAll("[data-reveal]");
-      gsap.from(items.length ? items : ref.current, {
-        y,
-        autoAlpha: 0,
-        duration: 1,
-        ease: "power3.out",
-        stagger,
-        scrollTrigger: { trigger: ref.current, start: "top 85%", once: true },
-      });
+      const found = ref.current!.querySelectorAll("[data-reveal]");
+      const items = found.length ? found : [ref.current!];
+      gsap.set(items, { y, autoAlpha: 0 });
+      return whenVisible(ref.current!, () => gsap.to(items, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out", stagger }));
     },
     { scope: ref }
   );

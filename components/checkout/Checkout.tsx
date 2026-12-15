@@ -144,7 +144,7 @@ export function Checkout() {
               className="group w-full text-left disabled:cursor-default"
             >
               <span className={clsx("block h-[4px] -skew-x-[30deg] transition-colors", i < step ? "bg-lime" : i === step ? "bg-lime" : "bg-white/12")} />
-              <span className={clsx("label mt-3 hidden sm:block", i <= step ? "text-white" : "text-white/35")}>
+              <span className={clsx("label mt-3 hidden sm:block", i <= step ? "text-white" : "text-white/55")}>
                 <span className="text-lime">{String(i + 1).padStart(2, "0")}</span> {s}
               </span>
             </button>
@@ -176,7 +176,7 @@ export function Checkout() {
                     <input type="checkbox" checked={f.news} onChange={(e) => set("news", e.target.checked)} className="h-4 w-4 accent-[#EFF952]" />
                     Send me new drops & garage offers
                   </label>
-                  <p className="text-[13px] text-white/45 md:col-span-2">
+                  <p className="text-[13px] text-white/55 md:col-span-2">
                     Have an account? <Link href="/account" className="text-lime underline underline-offset-4">Log in</Link> for faster checkout.
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function Checkout() {
                       )}
                     </Choice>
                   ))}
-                  <p className="pt-2 text-[12px] text-white/40">Payments by Razorpay (UI placeholder — no payment is taken in this preview).</p>
+                  <p className="pt-2 text-[12px] text-white/55">Payments by Razorpay (UI placeholder — no payment is taken in this preview).</p>
                 </fieldset>
               )}
 
@@ -291,7 +291,7 @@ export function Checkout() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-[13px] leading-snug">{l.name}</p>
-                  <p className="text-[11px] text-white/45">{[l.size, l.color].filter(Boolean).join(" · ")}</p>
+                  <p className="text-[11px] text-white/55">{[l.size, l.color].filter(Boolean).join(" · ")}</p>
                 </div>
                 <p className="font-display text-[13px] font-bold">{formatINR(l.price * l.qty)}</p>
               </li>
@@ -305,7 +305,7 @@ export function Checkout() {
               <dt className="label">Total</dt>
               <dd className="font-display text-2xl font-bold text-lime">{formatINR(total)}</dd>
             </div>
-            <p className="text-[12px] text-white/45">Includes {formatINR(Math.round(total - total / 1.18))} GST · GST invoice emailed</p>
+            <p className="text-[12px] text-white/55">Includes {formatINR(Math.round(total - total / 1.18))} GST · GST invoice emailed</p>
           </dl>
         </aside>
       </div>

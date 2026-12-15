@@ -63,12 +63,13 @@ export function Header({ nav, site }: { nav: NavLink[]; site: SiteConfig }) {
           {/* Desktop nav — starts ≥ 1× mark height away from the logo */}
           <nav aria-label="Primary" className="ml-12 hidden lg:block xl:ml-16">
             <ul className="flex items-center gap-1">
-              {nav.map((l) => (
-                <li key={l.href}>
+              {nav.map((l, i) => (
+                // category shortcuts only where there's room (≥1440); Shop / Garage / About always
+                <li key={l.href} className={i >= 1 && i <= 3 ? "hidden xl:block" : undefined}>
                   <Link
                     href={l.href}
                     className={clsx(
-                      "group relative block px-3 py-2 font-display text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors xl:px-4",
+                      "group relative block whitespace-nowrap px-3 py-2 font-display text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors xl:px-4",
                       isActive(l.href) ? "text-lime" : "text-white/80 hover:text-white"
                     )}
                     aria-current={isActive(l.href) ? "page" : undefined}

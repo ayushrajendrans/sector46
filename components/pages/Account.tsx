@@ -132,7 +132,7 @@ function Auth() {
               <Button type="submit" size="lg" className="w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
                 {busy ? "Sending…" : "Send code"}
               </Button>
-              <p className="text-[12px] text-white/45">By continuing you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
+              <p className="text-[12px] text-white/55">By continuing you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
             </form>
           ) : (
             <form onSubmit={verify} className="mt-8">
@@ -162,7 +162,7 @@ function Auth() {
                 </div>
               </fieldset>
               {err && <p className="mt-3 text-[13px] text-lime">{err}</p>}
-              <p className="mt-3 text-[12px] text-white/40">Preview: any 6 digits work.</p>
+              <p className="mt-3 text-[12px] text-white/55">Preview: any 6 digits work.</p>
               <Button type="submit" size="lg" className="mt-6 w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
                 {busy ? "Verifying…" : mode === "login" ? "Log in" : "Create account"}
               </Button>
@@ -266,7 +266,7 @@ function Dashboard({ sample }: { sample: Product[] }) {
           <dl className="grid max-w-2xl grid-cols-1 gap-px bg-line sm:grid-cols-2">
             {[["Name", user.name], ["Email", user.email || "—"], ["Mobile", user.phone || "—"], ["Default address", "Add at checkout"]].map(([k, v]) => (
               <div key={k} className="bg-black p-5">
-                <dt className="label text-white/45">{k}</dt>
+                <dt className="label text-white/55">{k}</dt>
                 <dd className="mt-1.5">{v}</dd>
               </div>
             ))}

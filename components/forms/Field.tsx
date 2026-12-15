@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { forwardRef, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 const base =
-  "w-full border border-line bg-black px-4 text-[15px] text-white placeholder:text-white/30 transition-colors focus:border-lime focus:outline-none aria-[invalid=true]:border-lime/80";
+  "w-full border border-line bg-black px-4 text-[15px] text-white placeholder:text-white/55 transition-colors focus:border-lime focus:outline-none aria-[invalid=true]:border-lime/80";
 
 type Common = { label: string; error?: string; hint?: string; className?: string };
 
@@ -22,7 +22,7 @@ export const Field = forwardRef<HTMLInputElement, Common & InputHTMLAttributes<H
       {error ? (
         <p id={`${fid}-err`} className="mt-1.5 text-[12px] text-lime">{error}</p>
       ) : hint ? (
-        <p id={`${fid}-hint`} className="mt-1.5 text-[12px] text-white/40">{hint}</p>
+        <p id={`${fid}-hint`} className="mt-1.5 text-[12px] text-white/55">{hint}</p>
       ) : null}
     </div>
   );

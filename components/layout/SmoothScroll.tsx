@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -32,12 +32,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Reset scroll on route change
+  // Reset scroll on route change (skip the very first render — nothing to reset)
+  const lastPath = useRef(pathname);
   useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     if (lenis) lenis.scrollTo(0, { immediate: true });
     else window.scrollTo(0, 0);
-    ScrollTrigger.refresh();
-  }, [pathname, lenis]);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [pathname, lenis]);  
 
   // Lock scroll while an overlay panel is open
   useEffect(() => {

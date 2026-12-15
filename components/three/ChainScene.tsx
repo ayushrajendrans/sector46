@@ -335,7 +335,8 @@ function CameraRig({ progress, mobile, reduced }: { progress: ProgressRef; mobil
     const keys = mobile ? KEYS_MOBILE : KEYS_DESKTOP;
     const e = eased.current;
     const d = Math.min(dt, 0.05);
-    e.p += (progress.value - e.p) * Math.min(1, d * 6);
+    if (reduced) e.p = progress.value;
+    else e.p += (progress.value - e.p) * Math.min(1, d * 6);
     e.x += (pointer.current.x - e.x) * Math.min(1, d * 3);
     e.y += (pointer.current.y - e.y) * Math.min(1, d * 3);
 
@@ -360,6 +361,24 @@ function CameraRig({ progress, mobile, reduced }: { progress: ProgressRef; mobil
     camera.position.copy(v.a);
     camera.lookAt(v.la);
   });
+  return null;
+}
+
+/** In on-demand mode (reduced motion / software GL) re-render only when the page scrolls. */
+function ScrollInvalidator() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => invalidate());
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [invalidate]);
   return null;
 }
 
@@ -412,6 +431,7 @@ function Scene({
       </Environment>
 
       <CameraRig progress={progress} mobile={mobile} reduced={reduced} />
+      {reduced && <ScrollInvalidator />}
 
       <group ref={tilt} rotation={[0.12, -0.32, 0.02]}>
         <Chain progress={progress} reduced={reduced} startAt={startAt} />
@@ -419,7 +439,7 @@ function Scene({
       </group>
       {!reduced && <Dust count={mobile ? 180 : 520} />}
 
-      {fx && (
+      {fx && !reduced && (
         <EffectComposer multisampling={0} enableNormalPass={false}>
           <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.55} luminanceSmoothing={0.25} />
           <ChromaticAberration

@@ -2,39 +2,52 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useUI } from "@/store/ui";
-import type { Category, Product } from "@/lib/types";
-import { rankProducts } from "@/lib/shop/search";
+import type { Category } from "@/lib/types";
 import { formatINR } from "@/lib/format";
 import { SPattern } from "@/components/ui/SPattern";
 
 const POPULAR = ["AGV", "Helmet", "Rynox jacket", "Chain kit", "KTM 390", "Gloves", "Brake pads"];
 
-export function SearchOverlay({ products, categories }: { products: Product[]; categories: Category[] }) {
+type Hit = { id: string; slug: string; name: string; brand: string; price: number; image: string };
+
+export default function SearchOverlay({ categories }: { categories: Category[] }) {
   const open = useUI((s) => s.panel === "search");
-  const toggle = useUI((s) => s.toggle);
   const close = useUI((s) => s.close);
   const router = useRouter();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => rankProducts(products, q, 8), [products, q]);
+  const [results, setResults] = useState<Hit[]>([]);
 
-  // ⌘K / Ctrl+K / "/" to open, Esc to close
+  // debounced fetch from /api/search (Phase 2: same contract, real backend)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement)?.closest("input, textarea, select, [contenteditable]");
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
-        e.preventDefault();
-        toggle("search");
-      }
-      if (e.key === "Escape" && open) close();
+    const term = q.trim();
+    if (!term) {
+      setResults([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal })
+        .then((r) => r.json())
+        .then((d: { results: Hit[] }) => setResults(d.results))
+        .catch(() => {});
+    }, 120);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
     };
+  }, [q]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, toggle, close]);
+  }, [open, close]);
 
   useEffect(() => {
     if (open) {
@@ -126,7 +139,7 @@ export function SearchOverlay({ products, categories }: { products: Product[]; c
                       <li key={c.slug}>
                         <Link href={`/shop/${c.slug}`} onClick={close} className="group flex items-baseline gap-4 py-1.5 font-display text-2xl font-bold uppercase text-white/80 hover:text-lime">
                           {c.name}
-                          <span className="text-[12px] font-normal normal-case tracking-normal text-white/40 group-hover:text-white/60">{c.tagline}</span>
+                          <span className="text-[12px] font-normal normal-case tracking-normal text-white/55 group-hover:text-white/60">{c.tagline}</span>
                         </Link>
                       </li>
                     ))}
@@ -148,10 +161,10 @@ export function SearchOverlay({ products, categories }: { products: Product[]; c
                         className={`cut-br flex items-center gap-4 p-3 transition-colors [--cut:12px] ${i === active ? "bg-ink-700" : "bg-ink-900 hover:bg-ink-800"}`}
                       >
                         <span className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden bg-black">
-                          <Image src={p.images[0]} alt="" fill sizes="56px" className="object-cover" />
+                          <Image src={p.image} alt="" fill sizes="56px" className="object-cover" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="label block text-white/45">{p.brand}</span>
+                          <span className="label block text-white/55">{p.brand}</span>
                           <span className="mt-1 block truncate text-[15px]">{p.name}</span>
                         </span>
                         <span className="font-display text-[14px] font-bold text-lime">{formatINR(p.price)}</span>
@@ -166,7 +179,7 @@ export function SearchOverlay({ products, categories }: { products: Product[]; c
                 )}
               </div>
             )}
-            <p className="mt-16 hidden text-[12px] text-white/30 md:block">↑ ↓ to navigate · Enter to open · Esc to close · ⌘K anywhere</p>
+            <p className="mt-16 hidden text-[12px] text-white/55 md:block">↑ ↓ to navigate · Enter to open · Esc to close · ⌘K anywhere</p>
           </div>
         </motion.div>
       )}

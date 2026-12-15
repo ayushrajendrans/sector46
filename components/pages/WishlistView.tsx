@@ -17,7 +17,7 @@ export function WishlistView({ products }: { products: Product[] }) {
       {!hydrated ? (
         <div className="skeleton mt-12 h-72" />
       ) : list.length ? (
-        <ul className="mt-12 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4">
+        <ul aria-label="Saved products" className="mt-12 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4">
           {list.map((p) => (
             <li key={p.id}>
               <ProductCard product={p} />

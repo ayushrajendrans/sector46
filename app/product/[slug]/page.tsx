@@ -62,7 +62,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav aria-label="Breadcrumb" className="mb-8">
-        <ol className="flex flex-wrap items-center gap-2 text-[12px] text-white/45">
+        <ol className="flex flex-wrap items-center gap-2 text-[12px] text-white/55">
           <li><Link href="/" className="hover:text-lime">Home</Link></li>
           <li aria-hidden>/</li>
           <li><Link href="/shop" className="hover:text-lime">Shop</Link></li>

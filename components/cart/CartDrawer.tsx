@@ -83,7 +83,7 @@ export function CartDrawer() {
                     <span className="label text-white/60">Subtotal</span>
                     <span className="font-display text-2xl font-bold text-lime">{formatINR(subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-[12px] text-white/45">Inclusive of GST. Shipping calculated at checkout.</p>
+                  <p className="mt-1 text-[12px] text-white/55">Inclusive of GST. Shipping calculated at checkout.</p>
                   <ButtonLink href="/checkout" size="lg" className="mt-5 w-full" icon={<ArrowIcon />} magnetic={false}>
                     Checkout
                   </ButtonLink>

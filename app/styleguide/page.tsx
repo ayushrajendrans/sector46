@@ -40,7 +40,7 @@ export default async function StyleGuide() {
                 <p className="font-display text-sm font-semibold uppercase tracking-wider">{s.n}</p>
                 <div className="flex items-end justify-between font-display text-xs">
                   <span>{s.h}</span>
-                  <span className="opacity-70">{s.u}</span>
+                  <span className="opacity-90">{s.u}</span>
                 </div>
               </div>
             ))}
@@ -78,7 +78,7 @@ export default async function StyleGuide() {
               </div>
               <div className="flex items-baseline gap-4">
                 <p className="font-display text-3xl font-bold text-lime">₹ 42,990</p>
-                <p className="font-display text-lg text-white/40 line-through">₹ 48,500</p>
+                <p className="font-display text-lg text-white/55 line-through">₹ 48,500</p>
               </div>
             </div>
           </div>

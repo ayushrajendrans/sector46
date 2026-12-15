@@ -219,3 +219,8 @@ input[type="range"].range::-moz-range-thumb {
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   cursor: pointer;
 }
+
+/* repeat visit in this session → no preloader (class set by inline head script) */
+html.no-preload .s46-preloader {
+  display: none;
+}

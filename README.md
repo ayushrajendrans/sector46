@@ -12,7 +12,7 @@ npm run build && npm start
 - [x] Stage 3 — homepage sections
 - [x] Stage 4 — shop, product page, cart drawer
 - [x] Stage 5 — checkout UI, services, about, contact, account, search, 404
-- [ ] Stage 6 — polish, performance, a11y
+- [x] Stage 6 — polish, performance, a11y
 
 ## Structure
 ```
@@ -32,3 +32,21 @@ public/brand      logo PNGs extracted 1:1 from the brand PDF
 - Logo clear space: header height = 3 × mark height (32px mark → 96px header; 24 → 72 on mobile).
 - Cursor hooks: `data-cursor="drag"` shows DRAG, `data-cursor-label="VIEW"` shows any label.
 - Reduced motion: Lenis, cursor and transitions switch off.
+
+## Motion system
+- **Preloader** (`components/layout/Preloader.tsx`): first visit per session only; the S draws in, 000→100 counter tied to real load, stripes wipe out. Skipped on repeat visits and with reduced motion (inline head script adds `no-preload`).
+- **Page transitions** (`components/layout/PageTransition.tsx`): lime/blue/black diagonal wipe between routes. Opt a link out with `data-no-transition`.
+- **Hero pin** uses CSS `position: sticky` inside a tall section (no layout shift); GSAP only scrubs progress.
+- **Reveals** use IntersectionObserver (cheap); `RevealText` / `Reveal` / `Parallax` in `components/ui`.
+
+## Performance notes
+- No GPU (VMs, some office PCs, Lighthouse/PageSpeed) → `lib/gpu.ts` detects software WebGL and the hero keeps the pre-rendered poster (`public/media/hero-poster-*.webp`) instead of running Three.js.
+- If you change the chain scene, regenerate the posters (screenshot the hero with the copy hidden) so the poster matches the 3D.
+- Search loads lazily on first open and queries `GET /api/search?q=` (same contract for the Phase 2 backend).
+- Local Lighthouse (production build, no GPU): desktop home 100 / mobile home 80–86, shop 80, product 91. Accessibility, best practices and SEO 100 on public pages (private pages are intentionally `noindex`).
+
+## Production
+```bash
+npm run build && npm start
+```
+Set `NEXT_PUBLIC_SITE_URL` (used for canonical URLs, sitemap, JSON-LD, Open Graph).

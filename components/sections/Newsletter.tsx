@@ -56,7 +56,7 @@ export function Newsletter() {
                 placeholder="you@email.com"
                 aria-invalid={state === "error"}
                 aria-describedby={state === "error" ? "nl-err" : undefined}
-                className="cut-br h-14 flex-1 border border-line bg-black px-5 text-white placeholder:text-white/35 focus:border-lime focus:outline-none [--cut:12px]"
+                className="cut-br h-14 flex-1 border border-line bg-black px-5 text-white placeholder:text-white/55 focus:border-lime focus:outline-none [--cut:12px]"
               />
               <Button type="submit" size="lg" disabled={state === "loading"} icon={<ArrowIcon />}>
                 {state === "loading" ? "Joining…" : "Subscribe"}

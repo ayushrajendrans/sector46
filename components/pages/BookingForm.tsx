@@ -106,7 +106,7 @@ export function BookingForm({ services, bikes }: { services: Service[]; bikes: B
         <Button type="submit" size="lg" disabled={state === "busy"} icon={<ArrowIcon />} magnetic={false}>
           {state === "busy" ? "Sending…" : "Request booking"}
         </Button>
-        <p className="text-[12px] text-white/45">No payment now. We confirm by phone.</p>
+        <p className="text-[12px] text-white/55">No payment now. We confirm by phone.</p>
       </div>
     </form>
   );

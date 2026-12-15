@@ -50,9 +50,20 @@ export function GarageTeaser({ services }: { services: Service[] }) {
       });
 
       mm.add("(max-width: 1023px)", () => {
-        q("[data-card]").forEach((c) =>
-          gsap.from(c, { y: 60, autoAlpha: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: c, start: "top 88%", once: true } })
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              io.unobserve(e.target);
+              gsap.to(e.target, { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out" });
+            }),
+          { rootMargin: "0px 0px -10% 0px" }
         );
+        q("[data-card]").forEach((c) => {
+          gsap.set(c, { y: 60, autoAlpha: 0 });
+          io.observe(c);
+        });
+        return () => io.disconnect();
       });
       return () => mm.revert();
     },

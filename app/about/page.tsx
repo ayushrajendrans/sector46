@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Parallax } from "@/components/ui/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
 import { Logo } from "@/components/ui/Logo";
@@ -25,7 +26,9 @@ export default function AboutPage() {
   return (
     <>
       <section className="relative flex min-h-[92svh] items-end overflow-hidden pb-16 md:pb-24" style={{ paddingTop: "var(--header-h)" }}>
-        <Image src="/media/photos/rider-smoke.webp" alt="" fill priority sizes="100vw" className="object-cover object-[30%_50%] grayscale" />
+        <Parallax amount={10}>
+          <Image src="/media/photos/rider-smoke.webp" alt="" fill priority sizes="100vw" className="object-cover object-[30%_50%] grayscale" />
+        </Parallax>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/20" />
         <div className="container-x relative">
           <SectionLabel sub="Est. Thiruvananthapuram, Kerala">About Sector 46</SectionLabel>
