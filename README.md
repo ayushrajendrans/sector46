@@ -50,3 +50,7 @@ public/brand      logo PNGs extracted 1:1 from the brand PDF
 npm run build && npm start
 ```
 Set `NEXT_PUBLIC_SITE_URL` (used for canonical URLs, sitemap, JSON-LD, Open Graph).
+
+**Launch switch:** the site is `noindex` until `NEXT_PUBLIC_ALLOW_INDEXING=true` is set in Vercel (Project → Settings → Environment Variables), then redeploy.
+
+Live preview: https://sector46.vercel.app

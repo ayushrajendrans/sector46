@@ -45,6 +45,8 @@ export const metadata: Metadata = {
     images: [{ url: "/brand/logo-full.png", width: 900, height: 656, alt: "SECTOR 46" }],
   },
   twitter: { card: "summary_large_image" },
+  // pre-launch: noindex until NEXT_PUBLIC_ALLOW_INDEXING=true (see app/robots.ts)
+  robots: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
