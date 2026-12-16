@@ -26,6 +26,8 @@ const ScrollSequence = dynamic(() => import("@/components/three/ScrollSequence")
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const progress = useRef(createProgress()).current;
+  if (typeof window !== "undefined" && (window as Window & { __heroCapture?: boolean }).__heroCapture)
+    (window as Window & { __heroProgress?: typeof progress }).__heroProgress = progress;
   const mobile = useMediaQuery("(max-width: 767px)");
   const reduced = useReducedMotion();
   const [active, setActive] = useState(true);
@@ -35,7 +37,7 @@ export function Hero() {
   // mount the heavy layer after first paint / idle
   useEffect(() => {
     return onIdle(() => {
-      const low = HERO_MODE === "realtime" && isSoftwareGL();
+      const low = HERO_MODE === "realtime" && !window.matchMedia("(max-width: 767px)").matches && isSoftwareGL();
       // no GPU → keep the pre-rendered poster, skip WebGL entirely
       if (!low) setMount3d(true);
     }, 900);
@@ -102,7 +104,10 @@ export function Hero() {
     { scope: root, dependencies: [reduced] }
   );
 
-  const Layer = HERO_MODE === "sequence" ? ScrollSequence : ChainCanvas;
+  // Phones play the pre-rendered frame sequence (smooth on any phone); larger screens render live 3D.
+  const capture = typeof window !== "undefined" && !!(window as Window & { __heroCapture?: boolean }).__heroCapture;
+  const phoneSequence = mobile && !capture;
+  const Layer = HERO_MODE === "sequence" || phoneSequence ? ScrollSequence : ChainCanvas;
 
   return (
     <section

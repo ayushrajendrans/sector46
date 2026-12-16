@@ -10,6 +10,13 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { isLowPower } from "@/lib/gpu";
+
+/**
+ * Offline capture mode (tools/capture_sequence.py): renders the scene deterministically from
+ * `progress` alone — no idle drive, no fly-in, no particles, no pointer — at full quality, so the
+ * frames can be exported as the phone hero image sequence.
+ */
+const CAPTURE = typeof window !== "undefined" && !!(window as Window & { __heroCapture?: boolean }).__heroCapture;
 import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -119,13 +126,13 @@ function Chain({ progress, reduced, startAt, lite }: { progress: ProgressRef; re
     const p = progress.value;
 
     // chain drive: gentle idle + scroll-coupled travel
-    const idle = reduced ? 0 : Math.min(dt, 0.05) * 0.35;
+    const idle = reduced || CAPTURE ? 0 : Math.min(dt, 0.05) * 0.35;
     drive.current += idle;
     const offset = drive.current + p * path.length * 1.15;
 
     for (let i = 0; i < N; i++) path.sample(offset + i * P, tmp.pins[i], tmp.tan);
 
-    const assemble = (i: number) => (reduced ? 1 : easeOutExpo(clamp01((t - fly[i].delay) / 1.5)));
+    const assemble = (i: number) => (reduced || CAPTURE ? 1 : easeOutExpo(clamp01((t - fly[i].delay) / 1.5)));
 
     const place = (
       mesh: THREE.InstancedMesh,
@@ -344,7 +351,7 @@ function CameraRig({ progress, mobile, reduced }: { progress: ProgressRef; mobil
     const keys = mobile ? KEYS_MOBILE : KEYS_DESKTOP;
     const e = eased.current;
     const d = Math.min(dt, 0.05);
-    if (reduced) e.p = progress.value;
+    if (reduced || CAPTURE) e.p = progress.value;
     else e.p += (progress.value - e.p) * Math.min(1, d * 6);
     e.x += (pointer.current.x - e.x) * Math.min(1, d * 3);
     e.y += (pointer.current.y - e.y) * Math.min(1, d * 3);
@@ -416,7 +423,7 @@ function Scene({
     if (startAt.current == null) startAt.current = s.clock.elapsedTime + 0.15;
     frames.current++;
     if (frames.current === (reduced ? 1 : 3)) onReady?.();
-    if (tilt.current) tilt.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.25) * 0.04;
+    if (tilt.current) tilt.current.rotation.y = CAPTURE ? 0 : Math.sin(s.clock.elapsedTime * 0.25) * 0.04;
   });
 
   return (
@@ -446,9 +453,9 @@ function Scene({
 
       <group ref={tilt} rotation={[0.12, -0.32, 0.02]}>
         <Chain progress={progress} reduced={reduced} startAt={startAt} lite={lite} />
-        {!reduced && <Sparks count={lite ? 18 : 70} origin={[2.9, -1.0, 0.2]} />}
+        {!reduced && !CAPTURE && <Sparks count={lite ? 18 : 70} origin={[2.9, -1.0, 0.2]} />}
       </group>
-      {!reduced && <Dust count={lite ? 90 : 520} />}
+      {!reduced && !CAPTURE && <Dust count={lite ? 90 : 520} />}
 
       {fx && !reduced && !lite && (
         <EffectComposer multisampling={0} enableNormalPass={false}>
@@ -482,11 +489,11 @@ export default function ChainCanvas({
   onReady?: () => void;
   onTooSlow?: () => void;
 }) {
-  const [lite] = useState(() => mobile || isLowPower());
-  const [dpr, setDpr] = useState(lite ? 1 : 1.5);
+  const [lite] = useState(() => !CAPTURE && (mobile || isLowPower()));
+  const [dpr, setDpr] = useState(CAPTURE ? 2 : lite ? 1 : 1.5);
   const [fx, setFx] = useState(true);
 
-  useLayoutEffect(() => setDpr(lite ? 1 : 1.5), [lite]);
+  useLayoutEffect(() => setDpr(CAPTURE ? 2 : lite ? 1 : 1.5), [lite]);
 
   return (
     <Canvas
@@ -501,6 +508,7 @@ export default function ChainCanvas({
     >
       <PerformanceMonitor
         onDecline={() => {
+          if (CAPTURE) return;
           setDpr(1);
           setFx(false);
         }}
@@ -510,6 +518,7 @@ export default function ChainCanvas({
         }}
         flipflops={3}
         onFallback={() => {
+          if (CAPTURE) return;
           setDpr(1);
           setFx(false);
         }}
