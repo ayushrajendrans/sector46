@@ -47,7 +47,7 @@ export function RevealText({
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const words = ref.current!.querySelectorAll(".w");
       gsap.set(words, { yPercent: 110 });
-      return whenVisible(ref.current!, () => gsap.to(words, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.05, delay }));
+      return whenVisible(ref.current!, () => gsap.to(words, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.05, delay, clearProps: "transform" }));
     },
     { scope: ref }
   );
@@ -56,7 +56,7 @@ export function RevealText({
     <Tag ref={ref} id={id} className={className} aria-label={text}>
       {text.split(" ").map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.06em] align-bottom">
-          <span className={clsx("w inline-block will-change-transform", hl.includes(w.toLowerCase().replace(/[^a-z0-9-]/g, "")) && "text-lime")}>
+          <span className={clsx("w inline-block", hl.includes(w.toLowerCase().replace(/[^a-z0-9-]/g, "")) && "text-lime")}>
             {w}
             {" "}
           </span>
@@ -87,7 +87,7 @@ export function Reveal({
       const found = ref.current!.querySelectorAll("[data-reveal]");
       const items = found.length ? found : [ref.current!];
       gsap.set(items, { y, autoAlpha: 0 });
-      return whenVisible(ref.current!, () => gsap.to(items, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out", stagger }));
+      return whenVisible(ref.current!, () => gsap.to(items, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out", stagger, clearProps: "transform" }));
     },
     { scope: ref }
   );

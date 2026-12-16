@@ -473,13 +473,16 @@ export default function ChainCanvas({
   mobile,
   reduced,
   onReady,
+  onTooSlow,
 }: {
   progress: ProgressRef;
   active: boolean;
   mobile: boolean;
   reduced: boolean;
   onReady?: () => void;
+  onTooSlow?: () => void;
 }) {
+  const declines = useRef(0);
   const [lite] = useState(() => mobile || isLowPower());
   const [dpr, setDpr] = useState(lite ? 1 : 1.5);
   const [fx, setFx] = useState(true);
@@ -501,6 +504,8 @@ export default function ChainCanvas({
         onDecline={() => {
           setDpr(1);
           setFx(false);
+          // lite path already minimal — two drops in a row means the phone can't keep up
+          if (lite && ++declines.current >= 2) onTooSlow?.();
         }}
         onIncline={() => {
           setDpr(lite ? 1.25 : 1.5);
@@ -510,6 +515,7 @@ export default function ChainCanvas({
         onFallback={() => {
           setDpr(1);
           setFx(false);
+          if (lite) onTooSlow?.();
         }}
       >
         <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} lite={lite} onReady={onReady} />

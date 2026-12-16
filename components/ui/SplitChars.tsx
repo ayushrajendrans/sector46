@@ -11,7 +11,7 @@ export function SplitChars({ text, className, charClassName }: { text: string; c
       {words.map((w, wi) => (
         <span key={wi} className="inline-block overflow-hidden pb-[0.08em] pt-[0.04em] align-bottom">
           {[...w].map((c, ci) => (
-            <span key={ci} className={clsx("char inline-block will-change-transform", charClassName)}>
+            <span key={ci} className={clsx("char inline-block", charClassName)}>
               {c}
             </span>
           ))}

@@ -23,6 +23,7 @@ export default function ScrollSequence({
   mobile: boolean;
   reduced: boolean;
   onReady?: () => void;
+  onTooSlow?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frames = useRef<(HTMLImageElement | null)[]>([]);

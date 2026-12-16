@@ -37,7 +37,7 @@ export function ProductCard({ product, className, priority, sizes = "(max-width:
   return (
     <article className={clsx("group relative flex flex-col", className)}>
       <div className="cut-br relative aspect-[4/5] overflow-hidden bg-ink-800 [--cut:18px]">
-        <Link href={`/product/${product.slug}`} className="absolute inset-0" aria-label={product.name} draggable={false}>
+        <Link prefetch={false} href={`/product/${product.slug}`} className="absolute inset-0" aria-label={product.name} draggable={false}>
           <Image
             src={product.images[0]}
             alt={product.name}
@@ -95,7 +95,7 @@ export function ProductCard({ product, className, priority, sizes = "(max-width:
         <div className="min-w-0">
           <p className="label text-white/50">{product.brand}</p>
           <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug text-white">
-            <Link href={`/product/${product.slug}`} className="hover:text-lime" draggable={false}>
+            <Link prefetch={false} href={`/product/${product.slug}`} className="hover:text-lime" draggable={false}>
               {product.name}
             </Link>
           </h3>

@@ -117,7 +117,19 @@ export function Hero() {
 
       {/* 3D / sequence layer */}
       <div className={clsx("absolute inset-0 transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
-        {mount3d && <Layer progress={progress} active={active} mobile={mobile} reduced={reduced} onReady={() => setReady(true)} />}
+        {mount3d && (
+          <Layer
+            progress={progress}
+            active={active}
+            mobile={mobile}
+            reduced={reduced}
+            onReady={() => setReady(true)}
+            onTooSlow={() => {
+              setReady(false);
+              setTimeout(() => setMount3d(false), 1000);
+            }}
+          />
+        )}
       </div>
 
       {/* legibility gradients */}
