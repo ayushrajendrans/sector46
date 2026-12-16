@@ -9,14 +9,6 @@
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
-import { isLowPower } from "@/lib/gpu";
-
-/**
- * Offline capture mode (tools/capture_sequence.py): renders the scene deterministically from
- * `progress` alone — no idle drive, no fly-in, no particles, no pointer — at full quality, so the
- * frames can be exported as the phone hero image sequence.
- */
-const CAPTURE = typeof window !== "undefined" && !!(window as Window & { __heroCapture?: boolean }).__heroCapture;
 import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +36,7 @@ interface Fly {
   delay: number;
 }
 
-function Chain({ progress, reduced, startAt, lite }: { progress: ProgressRef; reduced: boolean; startAt: React.RefObject<number | null>; lite: boolean }) {
+function Chain({ progress, reduced, startAt }: { progress: ProgressRef; reduced: boolean; startAt: React.RefObject<number | null> }) {
   const path = useMemo(() => buildChainPath({ pitch: 0.5, rearTeeth: 28, frontTeeth: 14, approxDistance: 5.6 }), []);
   const N = path.links;
   const P = path.pitch;
@@ -65,21 +57,13 @@ function Chain({ progress, reduced, startAt, lite }: { progress: ProgressRef; re
   }, [P, path]);
 
   const mat = useMemo(
-    () => lite
-      ? {
-          // phones: standard PBR (no clearcoat pass) — visually close, far cheaper
-          plate: new THREE.MeshStandardMaterial({ color: "#b9bec8", metalness: 1, roughness: 0.3 }),
-          roller: new THREE.MeshStandardMaterial({ color: "#d4d7de", metalness: 1, roughness: 0.22 }),
-          pin: new THREE.MeshStandardMaterial({ color: "#e6e8ec", metalness: 1, roughness: 0.18 }),
-          sprocket: new THREE.MeshStandardMaterial({ color: "#9ea3ad", metalness: 1, roughness: 0.32 }),
-        }
-      : ({
+    () => ({
       plate: new THREE.MeshPhysicalMaterial({ color: "#b9bec8", metalness: 1, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.25 }),
       roller: new THREE.MeshPhysicalMaterial({ color: "#d4d7de", metalness: 1, roughness: 0.22 }),
       pin: new THREE.MeshPhysicalMaterial({ color: "#e6e8ec", metalness: 1, roughness: 0.18 }),
       sprocket: new THREE.MeshPhysicalMaterial({ color: "#9ea3ad", metalness: 1, roughness: 0.32, clearcoat: 0.3 }),
     }),
-    [lite]
+    []
   );
 
   const innerRef = useRef<THREE.InstancedMesh>(null);
@@ -126,13 +110,13 @@ function Chain({ progress, reduced, startAt, lite }: { progress: ProgressRef; re
     const p = progress.value;
 
     // chain drive: gentle idle + scroll-coupled travel
-    const idle = reduced || CAPTURE ? 0 : Math.min(dt, 0.05) * 0.35;
+    const idle = reduced ? 0 : Math.min(dt, 0.05) * 0.35;
     drive.current += idle;
     const offset = drive.current + p * path.length * 1.15;
 
     for (let i = 0; i < N; i++) path.sample(offset + i * P, tmp.pins[i], tmp.tan);
 
-    const assemble = (i: number) => (reduced || CAPTURE ? 1 : easeOutExpo(clamp01((t - fly[i].delay) / 1.5)));
+    const assemble = (i: number) => (reduced ? 1 : easeOutExpo(clamp01((t - fly[i].delay) / 1.5)));
 
     const place = (
       mesh: THREE.InstancedMesh,
@@ -351,7 +335,7 @@ function CameraRig({ progress, mobile, reduced }: { progress: ProgressRef; mobil
     const keys = mobile ? KEYS_MOBILE : KEYS_DESKTOP;
     const e = eased.current;
     const d = Math.min(dt, 0.05);
-    if (reduced || CAPTURE) e.p = progress.value;
+    if (reduced) e.p = progress.value;
     else e.p += (progress.value - e.p) * Math.min(1, d * 6);
     e.x += (pointer.current.x - e.x) * Math.min(1, d * 3);
     e.y += (pointer.current.y - e.y) * Math.min(1, d * 3);
@@ -405,14 +389,12 @@ function Scene({
   mobile,
   reduced,
   fx,
-  lite,
   onReady,
 }: {
   progress: ProgressRef;
   mobile: boolean;
   reduced: boolean;
   fx: boolean;
-  lite: boolean;
   onReady?: () => void;
 }) {
   const startAt = useRef<number | null>(null);
@@ -423,7 +405,7 @@ function Scene({
     if (startAt.current == null) startAt.current = s.clock.elapsedTime + 0.15;
     frames.current++;
     if (frames.current === (reduced ? 1 : 3)) onReady?.();
-    if (tilt.current) tilt.current.rotation.y = CAPTURE ? 0 : Math.sin(s.clock.elapsedTime * 0.25) * 0.04;
+    if (tilt.current) tilt.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.25) * 0.04;
   });
 
   return (
@@ -439,7 +421,7 @@ function Scene({
       <directionalLight position={[2, 8, 6]} intensity={0.6} />
 
       {/* Studio HDRI built from light-formers (no network fetch) */}
-      <Environment resolution={lite ? 64 : 256} frames={1} background={false} environmentIntensity={1.5}>
+      <Environment resolution={256} frames={1} background={false} environmentIntensity={1.5}>
         <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[14, 2, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[-7, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 0.6, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[7, -1, 3]} rotation-y={-Math.PI / 2} scale={[8, 0.6, 1]} />
@@ -452,12 +434,12 @@ function Scene({
       {reduced && <ScrollInvalidator />}
 
       <group ref={tilt} rotation={[0.12, -0.32, 0.02]}>
-        <Chain progress={progress} reduced={reduced} startAt={startAt} lite={lite} />
-        {!reduced && !CAPTURE && <Sparks count={lite ? 18 : 70} origin={[2.9, -1.0, 0.2]} />}
+        <Chain progress={progress} reduced={reduced} startAt={startAt} />
+        {!reduced && <Sparks count={mobile ? 30 : 70} origin={[2.9, -1.0, 0.2]} />}
       </group>
-      {!reduced && !CAPTURE && <Dust count={lite ? 90 : 520} />}
+      {!reduced && <Dust count={mobile ? 180 : 520} />}
 
-      {fx && !reduced && !lite && (
+      {fx && !reduced && (
         <EffectComposer multisampling={0} enableNormalPass={false}>
           <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.55} luminanceSmoothing={0.25} />
           <ChromaticAberration
@@ -480,27 +462,24 @@ export default function ChainCanvas({
   mobile,
   reduced,
   onReady,
-  onTooSlow,
 }: {
   progress: ProgressRef;
   active: boolean;
   mobile: boolean;
   reduced: boolean;
   onReady?: () => void;
-  onTooSlow?: () => void;
 }) {
-  const [lite] = useState(() => !CAPTURE && (mobile || isLowPower()));
-  const [dpr, setDpr] = useState(CAPTURE ? 2 : lite ? 1 : 1.5);
+  const [dpr, setDpr] = useState(mobile ? 1 : 1.5);
   const [fx, setFx] = useState(true);
 
-  useLayoutEffect(() => setDpr(CAPTURE ? 2 : lite ? 1 : 1.5), [lite]);
+  useLayoutEffect(() => setDpr(mobile ? 1 : 1.5), [mobile]);
 
   return (
     <Canvas
       dpr={[1, dpr]}
       frameloop={reduced ? "demand" : active ? "always" : "never"}
       camera={{ fov: mobile ? 42 : 34, near: 0.1, far: 80, position: [0, 0, 12] }}
-      gl={{ antialias: lite, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
@@ -508,23 +487,20 @@ export default function ChainCanvas({
     >
       <PerformanceMonitor
         onDecline={() => {
-          if (CAPTURE) return;
           setDpr(1);
           setFx(false);
         }}
         onIncline={() => {
-          setDpr(lite ? 1.25 : 1.5);
+          setDpr(mobile ? 1.25 : 1.5);
           setFx(true);
         }}
         flipflops={3}
         onFallback={() => {
-          if (CAPTURE) return;
           setDpr(1);
           setFx(false);
         }}
       >
-        <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} lite={lite} onReady={onReady} />
-        {lite && onTooSlow && <FpsGuard onTooSlow={onTooSlow} />}
+        <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} onReady={onReady} />
       </PerformanceMonitor>
     </Canvas>
   );
@@ -540,36 +516,4 @@ function mulberry(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/**
- * Last-resort switch for very weak phones: ignores the first 6 s (shader compile,
- * image decoding, fly-in), then only gives up if the frame rate stays under 18 fps
- * for 8 s straight. Normal phones never hit this, so the chain keeps moving.
- */
-function FpsGuard({ onTooSlow }: { onTooSlow: () => void }) {
-  const t0 = useRef<number | null>(null);
-  const win = useRef({ start: 0, frames: 0, bad: 0, done: false, last: 0 });
-  useFrame((s) => {
-    const now = s.clock.elapsedTime;
-    if (t0.current == null) t0.current = now;
-    const w = win.current;
-    // render loop was paused (hero off-screen / tab hidden) → start a fresh window
-    if (now - w.last > 0.5) w.start = 0;
-    w.last = now;
-    if (w.done || now - t0.current < 6 || document.hidden) return;
-    if (!w.start) w.start = now;
-    w.frames++;
-    if (now - w.start >= 2) {
-      const fps = w.frames / (now - w.start);
-      w.bad = fps < 18 ? w.bad + 1 : 0;
-      w.start = now;
-      w.frames = 0;
-      if (w.bad >= 4) {
-        w.done = true;
-        onTooSlow();
-      }
-    }
-  });
-  return null;
 }

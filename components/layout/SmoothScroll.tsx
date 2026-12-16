@@ -7,8 +7,6 @@ import { usePathname } from "next/navigation";
 import { useUI } from "@/store/ui";
 
 gsap.registerPlugin(ScrollTrigger);
-// mobile URL bar show/hide resizes the viewport — don't recompute every trigger for it
-ScrollTrigger.config({ ignoreMobileResize: true });
 
 const LenisCtx = createContext<Lenis | null>(null);
 export const useLenis = () => useContext(LenisCtx);
@@ -21,8 +19,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // touch devices keep native (GPU-composited) scrolling — smoother than any JS smoothing
-    if (window.matchMedia("(pointer: coarse)").matches) return;
     const l = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.4, syncTouch: false });
     l.on("scroll", ScrollTrigger.update);
     const raf = (t: number) => l.raf(t * 1000);

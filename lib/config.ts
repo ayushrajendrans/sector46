@@ -14,9 +14,7 @@ export const HERO_MODE: "sequence" | "realtime" = "realtime";
  */
 export const HERO_SEQUENCE = {
   desktop: { dir: "/media/chain-placeholder", count: 120, width: 1280, height: 720 },
-  // Phones always use this set: frames rendered from the real-time chain scene
-  // (tools/capture_sequence.py, `window.__heroCapture`), 720×1558 webp, ~0.9 MB total.
-  mobile: { dir: "/media/chain-mobile", count: 49, width: 720, height: 1558 },
+  mobile: { dir: "/media/chain-placeholder/mobile", count: 120, width: 720, height: 900 },
   preload: 20,
 } as const;
 

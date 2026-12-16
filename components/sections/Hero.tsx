@@ -26,8 +26,6 @@ const ScrollSequence = dynamic(() => import("@/components/three/ScrollSequence")
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const progress = useRef(createProgress()).current;
-  if (typeof window !== "undefined" && (window as Window & { __heroCapture?: boolean }).__heroCapture)
-    (window as Window & { __heroProgress?: typeof progress }).__heroProgress = progress;
   const mobile = useMediaQuery("(max-width: 767px)");
   const reduced = useReducedMotion();
   const [active, setActive] = useState(true);
@@ -37,7 +35,7 @@ export function Hero() {
   // mount the heavy layer after first paint / idle
   useEffect(() => {
     return onIdle(() => {
-      const low = HERO_MODE === "realtime" && !window.matchMedia("(max-width: 767px)").matches && isSoftwareGL();
+      const low = HERO_MODE === "realtime" && isSoftwareGL();
       // no GPU → keep the pre-rendered poster, skip WebGL entirely
       if (!low) setMount3d(true);
     }, 900);
@@ -104,10 +102,7 @@ export function Hero() {
     { scope: root, dependencies: [reduced] }
   );
 
-  // Phones play the pre-rendered frame sequence (smooth on any phone); larger screens render live 3D.
-  const capture = typeof window !== "undefined" && !!(window as Window & { __heroCapture?: boolean }).__heroCapture;
-  const phoneSequence = mobile && !capture;
-  const Layer = HERO_MODE === "sequence" || phoneSequence ? ScrollSequence : ChainCanvas;
+  const Layer = HERO_MODE === "sequence" ? ScrollSequence : ChainCanvas;
 
   return (
     <section
@@ -122,19 +117,7 @@ export function Hero() {
 
       {/* 3D / sequence layer */}
       <div className={clsx("absolute inset-0 transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
-        {mount3d && (
-          <Layer
-            progress={progress}
-            active={active}
-            mobile={mobile}
-            reduced={reduced}
-            onReady={() => setReady(true)}
-            onTooSlow={() => {
-              setReady(false);
-              setTimeout(() => setMount3d(false), 1000);
-            }}
-          />
-        )}
+        {mount3d && <Layer progress={progress} active={active} mobile={mobile} reduced={reduced} onReady={() => setReady(true)} />}
       </div>
 
       {/* legibility gradients */}

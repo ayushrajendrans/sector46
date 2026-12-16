@@ -71,7 +71,3 @@ Owner dashboard, separate from the storefront (own layout, `noindex`, disallowed
 | `/admin/settings` | Store details, order-alert email + CC, notification toggles, **email template previews** (new order → owner, confirmation, shipped), shipping, COD, demo reset |
 
 Right now it runs on deterministic demo data kept in the browser (`store/admin.ts`). Screens only import from `lib/admin/api.ts`; every function there is marked `// TODO: Phase 2 –` with its Supabase replacement.
-
-## Phone hero = pre-rendered sequence
-Phones (< 768px) don't run WebGL in the hero. They scrub `/public/media/chain-mobile/` (49 webp frames rendered from the real-time scene, ~0.9 MB), decoded once into ImageBitmaps and cross-faded, so scrolling never decodes images. Tablets/desktops keep the live 3D chain.
-To re-render after changing the 3D scene: `npm run build && npx next start -p 3046`, then `python3 scripts/capture_sequence.py 96` (needs Playwright) and re-encode every 2nd frame to 720×1558 webp (`frame_0001.webp` …).
