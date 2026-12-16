@@ -117,10 +117,11 @@ function OrderView({ o }: { o: AdminOrder }) {
                       {l.brand}
                       {l.size && ` · Size ${l.size}`}
                       {l.color && ` · ${l.color}`}
+                      <span className="sm:hidden"> · Qty {l.qty}</span>
                     </p>
                   </div>
-                  <p className="text-[13px] text-white/60">{formatINR(l.price)} × {l.qty}</p>
-                  <p className="w-24 text-right text-[14px] font-semibold">{formatINR(l.price * l.qty)}</p>
+                  <p className="hidden text-[13px] text-white/60 sm:block">{formatINR(l.price)} × {l.qty}</p>
+                  <p className="shrink-0 text-right sm:w-24 text-[14px] font-semibold">{formatINR(l.price * l.qty)}</p>
                 </li>
               ))}
             </ul>
