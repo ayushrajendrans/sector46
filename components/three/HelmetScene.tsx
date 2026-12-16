@@ -7,7 +7,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PresentationControls, useGLTF } from "@react-three/drei";
 import { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { isSoftwareGL } from "@/lib/gpu";
+import { isLowPower, isSoftwareGL } from "@/lib/gpu";
 
 function carbonTexture() {
   const c = document.createElement("canvas");
@@ -137,9 +137,10 @@ function GLBModel({ url }: { url: string }) {
 export default function HelmetScene({ model, active }: { model?: string | null; active: boolean }) {
   const useGlb = !!model && model.endsWith(".glb");
   const [low] = useState(() => isSoftwareGL());
+  const [lite] = useState(() => isLowPower());
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, lite ? 1.25 : 1.5]}
       frameloop={low ? "demand" : active ? "always" : "never"}
       camera={{ position: [0, 0.5, 4.8], fov: 32 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -151,7 +152,7 @@ export default function HelmetScene({ model, active }: { model?: string | null; 
       <spotLight position={[-5, 3, 2]} angle={0.5} penumbra={1} intensity={70} color="#EFF952" />
       <spotLight position={[5, 1, -2]} angle={0.6} penumbra={1} intensity={60} color="#1B56E2" />
       <directionalLight position={[2, 5, 5]} intensity={1.2} />
-      <Environment resolution={256} frames={1} environmentIntensity={1.2}>
+      <Environment resolution={lite ? 64 : 256} frames={1} environmentIntensity={1.2}>
         <Lightformer form="rect" intensity={3} position={[0, 4, 3]} rotation-x={Math.PI / 2} scale={[8, 2, 1]} />
         <Lightformer form="rect" intensity={2} position={[-5, 0, 2]} rotation-y={Math.PI / 2} scale={[6, 0.5, 1]} />
         <Lightformer form="rect" intensity={4} color="#EFF952" position={[-4, 1, -3]} scale={[4, 0.6, 1]} />
@@ -162,7 +163,7 @@ export default function HelmetScene({ model, active }: { model?: string | null; 
           <Suspense fallback={null}>{useGlb ? <GLBModel url={model!} /> : <ProceduralHelmet />}</Suspense>
         </group>
       </PresentationControls>
-      <ContactShadows position={[0, -1.05, 0]} opacity={0.7} scale={5} blur={2.6} far={2} />
+      <ContactShadows frames={1} resolution={lite ? 256 : 512} position={[0, -1.05, 0]} opacity={0.7} scale={5} blur={2.6} far={2} />
     </Canvas>
   );
 }

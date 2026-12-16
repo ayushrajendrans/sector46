@@ -99,7 +99,7 @@ export function GarageTeaser({ services }: { services: Service[] }) {
 
         <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
           {services.map((s, i) => (
-            <li key={s.slug} data-card className="cut-br group relative overflow-hidden border border-line bg-black/60 p-6 backdrop-blur-md [--cut:22px] md:p-7">
+            <li key={s.slug} data-card className="cut-br group relative overflow-hidden border border-line bg-black/80 p-6 md:bg-black/60 md:backdrop-blur-md [--cut:22px] md:p-7">
               <span aria-hidden className="absolute -right-2 -top-4 font-display text-[110px] font-black leading-none text-white/[0.04]">
                 {String(i + 1).padStart(2, "0")}
               </span>

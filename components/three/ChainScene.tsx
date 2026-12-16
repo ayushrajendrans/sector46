@@ -9,6 +9,7 @@
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { isLowPower } from "@/lib/gpu";
 import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -36,7 +37,7 @@ interface Fly {
   delay: number;
 }
 
-function Chain({ progress, reduced, startAt }: { progress: ProgressRef; reduced: boolean; startAt: React.RefObject<number | null> }) {
+function Chain({ progress, reduced, startAt, lite }: { progress: ProgressRef; reduced: boolean; startAt: React.RefObject<number | null>; lite: boolean }) {
   const path = useMemo(() => buildChainPath({ pitch: 0.5, rearTeeth: 28, frontTeeth: 14, approxDistance: 5.6 }), []);
   const N = path.links;
   const P = path.pitch;
@@ -57,13 +58,21 @@ function Chain({ progress, reduced, startAt }: { progress: ProgressRef; reduced:
   }, [P, path]);
 
   const mat = useMemo(
-    () => ({
+    () => lite
+      ? {
+          // phones: standard PBR (no clearcoat pass) — visually close, far cheaper
+          plate: new THREE.MeshStandardMaterial({ color: "#b9bec8", metalness: 1, roughness: 0.3 }),
+          roller: new THREE.MeshStandardMaterial({ color: "#d4d7de", metalness: 1, roughness: 0.22 }),
+          pin: new THREE.MeshStandardMaterial({ color: "#e6e8ec", metalness: 1, roughness: 0.18 }),
+          sprocket: new THREE.MeshStandardMaterial({ color: "#9ea3ad", metalness: 1, roughness: 0.32 }),
+        }
+      : ({
       plate: new THREE.MeshPhysicalMaterial({ color: "#b9bec8", metalness: 1, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.25 }),
       roller: new THREE.MeshPhysicalMaterial({ color: "#d4d7de", metalness: 1, roughness: 0.22 }),
       pin: new THREE.MeshPhysicalMaterial({ color: "#e6e8ec", metalness: 1, roughness: 0.18 }),
       sprocket: new THREE.MeshPhysicalMaterial({ color: "#9ea3ad", metalness: 1, roughness: 0.32, clearcoat: 0.3 }),
     }),
-    []
+    [lite]
   );
 
   const innerRef = useRef<THREE.InstancedMesh>(null);
@@ -389,12 +398,14 @@ function Scene({
   mobile,
   reduced,
   fx,
+  lite,
   onReady,
 }: {
   progress: ProgressRef;
   mobile: boolean;
   reduced: boolean;
   fx: boolean;
+  lite: boolean;
   onReady?: () => void;
 }) {
   const startAt = useRef<number | null>(null);
@@ -421,7 +432,7 @@ function Scene({
       <directionalLight position={[2, 8, 6]} intensity={0.6} />
 
       {/* Studio HDRI built from light-formers (no network fetch) */}
-      <Environment resolution={256} frames={1} background={false} environmentIntensity={1.5}>
+      <Environment resolution={lite ? 64 : 256} frames={1} background={false} environmentIntensity={1.5}>
         <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[14, 2, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[-7, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 0.6, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[7, -1, 3]} rotation-y={-Math.PI / 2} scale={[8, 0.6, 1]} />
@@ -434,12 +445,12 @@ function Scene({
       {reduced && <ScrollInvalidator />}
 
       <group ref={tilt} rotation={[0.12, -0.32, 0.02]}>
-        <Chain progress={progress} reduced={reduced} startAt={startAt} />
-        {!reduced && <Sparks count={mobile ? 30 : 70} origin={[2.9, -1.0, 0.2]} />}
+        <Chain progress={progress} reduced={reduced} startAt={startAt} lite={lite} />
+        {!reduced && <Sparks count={lite ? 18 : 70} origin={[2.9, -1.0, 0.2]} />}
       </group>
-      {!reduced && <Dust count={mobile ? 180 : 520} />}
+      {!reduced && <Dust count={lite ? 90 : 520} />}
 
-      {fx && !reduced && (
+      {fx && !reduced && !lite && (
         <EffectComposer multisampling={0} enableNormalPass={false}>
           <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.55} luminanceSmoothing={0.25} />
           <ChromaticAberration
@@ -469,17 +480,18 @@ export default function ChainCanvas({
   reduced: boolean;
   onReady?: () => void;
 }) {
-  const [dpr, setDpr] = useState(mobile ? 1 : 1.5);
+  const [lite] = useState(() => mobile || isLowPower());
+  const [dpr, setDpr] = useState(lite ? 1 : 1.5);
   const [fx, setFx] = useState(true);
 
-  useLayoutEffect(() => setDpr(mobile ? 1 : 1.5), [mobile]);
+  useLayoutEffect(() => setDpr(lite ? 1 : 1.5), [lite]);
 
   return (
     <Canvas
       dpr={[1, dpr]}
       frameloop={reduced ? "demand" : active ? "always" : "never"}
       camera={{ fov: mobile ? 42 : 34, near: 0.1, far: 80, position: [0, 0, 12] }}
-      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false }}
+      gl={{ antialias: lite, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
@@ -491,7 +503,7 @@ export default function ChainCanvas({
           setFx(false);
         }}
         onIncline={() => {
-          setDpr(mobile ? 1.25 : 1.5);
+          setDpr(lite ? 1.25 : 1.5);
           setFx(true);
         }}
         flipflops={3}
@@ -500,7 +512,7 @@ export default function ChainCanvas({
           setFx(false);
         }}
       >
-        <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} onReady={onReady} />
+        <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} lite={lite} onReady={onReady} />
       </PerformanceMonitor>
     </Canvas>
   );

@@ -50,7 +50,7 @@ export function Header({ nav, site }: { nav: NavLink[]; site: SiteConfig }) {
         className={clsx(
           "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-out-expo",
           hidden && !menuOpen ? "-translate-y-full" : "translate-y-0",
-          scrolled && !menuOpen ? "border-b border-line bg-black/75 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+          scrolled && !menuOpen ? "border-b border-line bg-black/90 md:bg-black/75 md:backdrop-blur-xl" : "border-b border-transparent bg-transparent"
         )}
       >
         <a href="#main" className="label sr-only z-[60] bg-lime px-4 py-3 text-black focus:not-sr-only focus:absolute focus:left-4 focus:top-4">

@@ -12,7 +12,7 @@ export function Parallax({ children, amount = 8, className }: { children: ReactN
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
       gsap.fromTo(
         ref.current,
         { yPercent: -amount },
