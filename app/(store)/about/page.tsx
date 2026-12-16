@@ -4,9 +4,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Parallax } from "@/components/ui/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
-import { Logo } from "@/components/ui/Logo";
 import { SPattern } from "@/components/ui/SPattern";
-import { SpeedStripes } from "@/components/ui/SpeedStripes";
 import { ButtonLink, ArrowIcon } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
@@ -67,29 +65,66 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* logo breakdown */}
-      <section className="relative overflow-hidden border-y border-line bg-ink-900 py-24 md:py-32" aria-labelledby="logo-title">
-        <SPattern opacity={0.05} scale={0.08} />
-        <div className="container-x relative">
-          <SectionHeading id="logo-title" label="Logo breakdown" sub="Separated elements & meaning" title="Every line means something" highlight={["means"]} />
-          <div className="mb-16 flex justify-center py-14">
-            <Logo variant="full" height={200} />
+      {/* racing DNA — the 46 tribute */}
+      <section className="relative overflow-hidden border-y border-line bg-ink-900" aria-labelledby="dna-title">
+        <div className="grid grid-cols-1 lg:grid-cols-2">
+          <div className="relative min-h-[70svh] overflow-hidden lg:min-h-[88svh]">
+            <Parallax amount={8}>
+              <Image src="/media/photos/superbike-lime.webp" alt="Superbike in racing yellow" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            </Parallax>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-ink-900" />
+            <span aria-hidden className="text-outline pointer-events-none absolute -bottom-[0.12em] left-4 select-none font-display text-[clamp(9rem,30vw,22rem)] font-black leading-none opacity-70">46</span>
           </div>
-          <Reveal className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card title="Letter S" body={`Sharp, angular lines representing Speed, Strength and Superbike-inspired performance.`}>
-              <Logo variant="s" height={70} />
-            </Card>
-            <Card title="Number 46" body="Inspired by Valentino Rossi, the MotoGP legend. Racing heritage, passion and the spirit of a true rider.">
-              <span className="font-display text-7xl font-black leading-none text-lime">46</span>
-            </Card>
-            <Card title="Speed stripes" body="Motion, speed and racing DNA. The yellow and blue come straight from Rossi's iconic livery.">
-              <SpeedStripes thickness={14} gap={6} className="w-40 -skew-x-[28deg]" />
-            </Card>
-            <Card title="Wordmark & tagline" body="Strong, modern, industrial. “Master the machine, rule the roads” — passion for superbikes and the freedom of the open road.">
-              <Logo variant="wordmark" height={34} />
-            </Card>
-          </Reveal>
+          <div className="relative flex items-center px-5 py-20 sm:px-10 lg:px-16 lg:py-24">
+            <SPattern opacity={0.04} scale={0.08} />
+            <div className="relative max-w-xl">
+              <SectionHeading id="dna-title" label="Racing DNA" sub="Why 46" title="Born from the yellow 46" highlight={["46"]} />
+              <Reveal className="-mt-4 space-y-5 text-white/75 md:text-[17px]">
+                <p data-reveal className="text-xl leading-snug text-white md:text-2xl">
+                  Our number is a salute to <span className="text-lime">Valentino Rossi</span> — nine world titles, and the rider who made a generation fall in love with racing.
+                </p>
+                <p data-reveal>
+                  The yellow and blue on everything we do come straight from his livery. So does the attitude: ride with joy, prepare like a professional, and never stop chasing the next corner.
+                </p>
+              </Reveal>
+              <Reveal className="mt-10 grid grid-cols-1 gap-px bg-line sm:grid-cols-3">
+                {[
+                  ["Passion", "Every bike treated like it’s heading to the grid"],
+                  ["Precision", "Factory specs, measured — never guessed"],
+                  ["Joy", "Riding is the reward. We just keep it perfect"],
+                ].map(([t, d]) => (
+                  <div key={t} data-reveal className="bg-ink-900 p-4 md:p-5">
+                    <p className="font-display text-[13px] font-bold uppercase tracking-[0.14em] text-lime">{t}</p>
+                    <p className="mt-2 text-[13px] leading-snug text-white/60">{d}</p>
+                  </div>
+                ))}
+              </Reveal>
+            </div>
+          </div>
         </div>
+
+        {/* track → garage → road */}
+        <Reveal className="grid grid-cols-1 gap-px bg-line md:grid-cols-3">
+          {[
+            ["/media/photos/superbike-studio.webp", "Track-bred", "Superbike engineering, brought to the street."],
+            ["/media/photos/mechanic-engine.webp", "Garage-built", "Specialist hands on every bolt and setting."],
+            ["/media/photos/tyre-dust.webp", "Road-proven", "Tuned for Kerala roads, ready for the track day."],
+          ].map(([src, t, d], i) => (
+            <figure key={src} data-reveal className="group relative aspect-[4/5] overflow-hidden bg-black md:aspect-[3/4]">
+              <Image src={src} alt={t} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-[1200ms] ease-out-expo group-hover:scale-105" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                <span className="font-display text-[12px] font-bold text-lime">0{i + 1}</span>
+                <p className="h3 mt-2 !text-2xl md:!text-3xl">{t}</p>
+                <p className="mt-2 max-w-xs text-[14px] text-white/70">{d}</p>
+                <span aria-hidden className="mt-5 flex gap-1.5">
+                  <span className="h-1 w-12 -skew-x-[28deg] bg-lime transition-all duration-500 group-hover:w-20" />
+                  <span className="h-1 w-5 -skew-x-[28deg] bg-blue" />
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </Reveal>
       </section>
 
       {/* garage */}
@@ -116,12 +151,3 @@ export default function AboutPage() {
   );
 }
 
-function Card({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
-  return (
-    <div data-reveal className="cut-tl-br flex flex-col border border-line bg-black p-7 [--cut:22px]">
-      <div className="flex h-28 items-center">{children}</div>
-      <h3 className="h3 mt-6 !text-base">{title}</h3>
-      <p className="mt-3 text-[14px] text-white/60">{body}</p>
-    </div>
-  );
-}
