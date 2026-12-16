@@ -22,3 +22,8 @@ export const useToast = create<ToastState>((set) => ({
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }));
+
+/** Imperative helper (admin screens). */
+export const toast = {
+  success: (title: string, body?: string) => useToast.getState().push({ title, body }),
+};

@@ -54,3 +54,20 @@ Set `NEXT_PUBLIC_SITE_URL` (used for canonical URLs, sitemap, JSON-LD, Open Grap
 **Launch switch:** the site is `noindex` until `NEXT_PUBLIC_ALLOW_INDEXING=true` is set in Vercel (Project → Settings → Environment Variables), then redeploy.
 
 Live preview: https://sector46.vercel.app
+
+## Admin panel (`/admin`) — design phase
+
+Owner dashboard, separate from the storefront (own layout, `noindex`, disallowed in robots.txt).
+
+| Route | What the owner does there |
+|---|---|
+| `/admin/login` | Email → 6-digit code sign-in |
+| `/admin` | Revenue / orders / AOV / to-ship KPIs (7/30/90 days), daily sales chart, top products, recent orders, low stock, upcoming service |
+| `/admin/orders`, `/admin/orders/[id]` | Filter + search + CSV export; status flow pending → paid → packed → shipped (courier + AWB) → delivered; cancel / refund; notes; timeline; printable GST invoice; WhatsApp / call customer |
+| `/admin/products`, `/new`, `/[id]` | Search, filter, sort, bulk publish/draft/delete; full editor: photos (upload, drag-reorder, cover), price + MRP, sizes, colours, stock, labels, specs, bike fitment, draft/live, delete |
+| `/admin/bookings` | Service requests by day; confirm → in progress → completed; WhatsApp confirmation |
+| `/admin/customers` | Search, top spenders, profile + order history |
+| `/admin/coupons` | % / flat codes, minimum order, usage limit, end date, pause |
+| `/admin/settings` | Store details, order-alert email + CC, notification toggles, **email template previews** (new order → owner, confirmation, shipped), shipping, COD, demo reset |
+
+Right now it runs on deterministic demo data kept in the browser (`store/admin.ts`). Screens only import from `lib/admin/api.ts`; every function there is marked `// TODO: Phase 2 –` with its Supabase replacement.
