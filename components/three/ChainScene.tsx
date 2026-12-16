@@ -482,7 +482,6 @@ export default function ChainCanvas({
   onReady?: () => void;
   onTooSlow?: () => void;
 }) {
-  const declines = useRef(0);
   const [lite] = useState(() => mobile || isLowPower());
   const [dpr, setDpr] = useState(lite ? 1 : 1.5);
   const [fx, setFx] = useState(true);
@@ -504,8 +503,6 @@ export default function ChainCanvas({
         onDecline={() => {
           setDpr(1);
           setFx(false);
-          // lite path already minimal — two drops in a row means the phone can't keep up
-          if (lite && ++declines.current >= 2) onTooSlow?.();
         }}
         onIncline={() => {
           setDpr(lite ? 1.25 : 1.5);
@@ -515,10 +512,10 @@ export default function ChainCanvas({
         onFallback={() => {
           setDpr(1);
           setFx(false);
-          if (lite) onTooSlow?.();
         }}
       >
         <Scene progress={progress} mobile={mobile} reduced={reduced} fx={fx} lite={lite} onReady={onReady} />
+        {lite && onTooSlow && <FpsGuard onTooSlow={onTooSlow} />}
       </PerformanceMonitor>
     </Canvas>
   );
@@ -534,4 +531,36 @@ function mulberry(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/**
+ * Last-resort switch for very weak phones: ignores the first 6 s (shader compile,
+ * image decoding, fly-in), then only gives up if the frame rate stays under 18 fps
+ * for 8 s straight. Normal phones never hit this, so the chain keeps moving.
+ */
+function FpsGuard({ onTooSlow }: { onTooSlow: () => void }) {
+  const t0 = useRef<number | null>(null);
+  const win = useRef({ start: 0, frames: 0, bad: 0, done: false, last: 0 });
+  useFrame((s) => {
+    const now = s.clock.elapsedTime;
+    if (t0.current == null) t0.current = now;
+    const w = win.current;
+    // render loop was paused (hero off-screen / tab hidden) → start a fresh window
+    if (now - w.last > 0.5) w.start = 0;
+    w.last = now;
+    if (w.done || now - t0.current < 6 || document.hidden) return;
+    if (!w.start) w.start = now;
+    w.frames++;
+    if (now - w.start >= 2) {
+      const fps = w.frames / (now - w.start);
+      w.bad = fps < 18 ? w.bad + 1 : 0;
+      w.start = now;
+      w.frames = 0;
+      if (w.bad >= 4) {
+        w.done = true;
+        onTooSlow();
+      }
+    }
+  });
+  return null;
 }
