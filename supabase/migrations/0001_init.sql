@@ -241,3 +241,11 @@ create policy "admins delete product images" on storage.objects for delete to au
 -- trigger-only functions are not callable through the API
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 revoke execute on function public.sync_admin_email() from public, anon, authenticated;
+
+-- explicit API grants (projects created with "grant API access automatically" off)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on function public.is_admin() to anon, authenticated;
