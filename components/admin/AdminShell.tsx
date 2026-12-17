@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/Logo";
-import { LIVE, restoreSession, useBookings, useOrders, useProducts, useSeen, useSession, useSettings, signOut } from "@/lib/admin/api";
+import { LIVE, loadAll, restoreSession, useBookings, useOrders, useProducts, useSeen, useSession, useSettings, signOut } from "@/lib/admin/api";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useAdmin as useAdminSession } from "@/store/admin";
 import { useHydrated } from "@/lib/hooks";
@@ -46,6 +46,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const settings = useSettings();
   const [drawer, setDrawer] = useState(false);
   const isLogin = pathname === "/admin/login";
+
+  // live: pick up new orders/bookings every 30 s while the panel is open
+  useEffect(() => {
+    if (!LIVE || !session) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") loadAll().catch(() => {});
+    }, 30000);
+    return () => clearInterval(t);
+  }, [session]);
 
   // any failed save/upload surfaces as a toast instead of failing silently
   useEffect(() => {

@@ -12,6 +12,7 @@ import { formatINR } from "@/lib/format";
 import { Field, SelectField, validators, INDIAN_STATES } from "@/components/forms/Field";
 import { Button, ButtonLink, ArrowIcon } from "@/components/ui/Button";
 import { shippingFor } from "@/components/cart/CartParts";
+import { placeOrder } from "@/lib/shop/orders";
 
 const STEPS = ["Contact", "Shipping", "Delivery", "Payment", "Review"] as const;
 const DELIVERY = [
@@ -32,12 +33,7 @@ type Form = {
   delivery: string; payment: string; upi: string;
 };
 
-// TODO: Phase 2 – connect to API (create order + Razorpay order_id, verify signature server-side)
-async function placeOrder(payload: unknown) {
-  console.log("[checkout] place order", payload);
-  await new Promise((r) => setTimeout(r, 900));
-  return { ok: true, id: `S46-${Date.now().toString().slice(-6)}` };
-}
+// Orders are created by the database (prices/stock re-checked there). TODO: Razorpay step for online payments.
 
 export function Checkout() {
   const router = useRouter();
@@ -49,6 +45,7 @@ export function Checkout() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [busy, setBusy] = useState(false);
+  const [orderError, setOrderError] = useState("");
   const [f, setF] = useState<Form>({
     email: "", phone: "", news: true,
     name: "", line1: "", line2: "", landmark: "", city: "", state: "Kerala", pin: "",
@@ -89,25 +86,38 @@ export function Checkout() {
 
   const submit = async () => {
     setBusy(true);
-    const payload = { contact: { email: f.email, phone: f.phone }, address: f, lines, subtotal, shipping, codFee, total };
-    const r = await placeOrder(payload);
-    if (r.ok) {
+    setOrderError("");
+    let r: { id: string; number: string; total: number };
+    try {
+      r = await placeOrder({
+        customer: { name: f.name || f.email.split("@")[0], email: f.email, phone: f.phone },
+        shipping: { line1: f.line1, line2: [f.line2, f.landmark].filter(Boolean).join(", "), city: f.city, state: f.state, pin: f.pin },
+        delivery: f.delivery as "standard" | "express" | "pickup",
+        payment: f.payment as "upi" | "card" | "netbanking" | "cod",
+        lines,
+      });
+    } catch (x) {
+      setOrderError(x instanceof Error ? x.message : "Could not place the order. Please try again.");
+      setBusy(false);
+      return;
+    }
+    {
       place({
-        id: r.id,
+        id: r.number,
         date: new Date().toISOString(),
         status: "Placed",
         lines,
         subtotal,
         shipping: shipping + codFee,
         discount: 0,
-        total,
+        total: r.total || total,
         payment: PAYMENTS.find((p) => p.id === f.payment)!.label,
         delivery: DELIVERY.find((d) => d.id === f.delivery)!.label,
         address: { name: f.name, line1: f.line1, city: f.city, state: f.state, pin: f.pin, phone: f.phone },
         email: f.email,
       });
       clear();
-      router.push(`/order-success?id=${r.id}`);
+      router.push(`/order-success?id=${r.number}`);
     }
     setBusy(false);
   };
@@ -259,6 +269,11 @@ export function Checkout() {
                 </div>
               )}
 
+              {orderError && (
+                <p role="alert" className="mt-8 border border-[#ff6b6b]/40 bg-[#ff6b6b]/10 px-4 py-3 text-[14px] text-[#ffb0b0]">
+                  {orderError}
+                </p>
+              )}
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 {step < STEPS.length - 1 ? (
                   <Button size="lg" onClick={next} icon={<ArrowIcon />} magnetic={false}>

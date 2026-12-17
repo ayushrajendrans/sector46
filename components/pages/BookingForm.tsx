@@ -5,12 +5,8 @@ import { Button, ArrowIcon } from "@/components/ui/Button";
 import type { BikeCatalog } from "@/lib/api";
 import type { Service } from "@/lib/types";
 
-// TODO: Phase 2 – connect to API (save booking + notify the garage on WhatsApp/email)
-async function submitBooking(data: Record<string, string>) {
-  console.log("[booking] service request", data);
-  await new Promise((r) => setTimeout(r, 700));
-  return { ok: true, ref: `BK-${Date.now().toString().slice(-5)}` };
-}
+import { createBooking } from "@/lib/shop/orders";
+// TODO: notify the garage by email/WhatsApp (Resend step)
 
 export function BookingForm({ services, bikes }: { services: Service[]; bikes: BikeCatalog }) {
   const today = new Date();
@@ -45,9 +41,23 @@ export function BookingForm({ services, bikes }: { services: Service[]; bikes: B
       return;
     }
     setState("busy");
-    const r = await submitBooking(f);
-    setRef(r.ref);
-    setState("done");
+    try {
+      const r = await createBooking({
+        name: f.name,
+        phone: f.phone,
+        bike: [f.make, f.model, f.year].filter(Boolean).join(" "),
+        reg: f.reg,
+        service: services.find((s) => s.slug === f.service)?.name ?? f.service,
+        date: f.date,
+        slot: f.slot,
+        notes: f.notes,
+      });
+      setRef(r.ref);
+      setState("done");
+    } catch (x) {
+      setErrors({ date: x instanceof Error ? x.message : "Could not send the booking. Please call us." });
+      setState("idle");
+    }
   };
 
   if (state === "done")
