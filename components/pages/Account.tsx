@@ -1,10 +1,13 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useAuth } from "@/store/auth";
-import { useOrders, type Order } from "@/store/orders";
+import { useOrders } from "@/store/orders";
+import type { AdminOrder, OrderStatus as DbStatus } from "@/lib/admin/types";
+import { currentCustomer, myOrders, onCustomerAuthChange, sendCustomerCode, signOutCustomer, verifyCustomerCode } from "@/lib/shop/account";
+import { DB_ENABLED } from "@/lib/supabase/config";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
 import { formatINR } from "@/lib/format";
@@ -14,22 +17,26 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SPattern } from "@/components/ui/SPattern";
 import type { Product } from "@/lib/types";
 
-// TODO: Phase 2 – connect to API (send OTP / verify OTP)
-async function sendOtp(to: string) {
-  console.log("[auth] send OTP to", to);
-  await new Promise((r) => setTimeout(r, 500));
-  return { ok: true };
-}
-async function verifyOtp(to: string, code: string) {
-  console.log("[auth] verify", to, code);
-  await new Promise((r) => setTimeout(r, 500));
-  return { ok: code.length === 6 };
-}
-
+// Passwordless email sign-in via Supabase. Mobile-number OTP comes with the SMS provider (MSG91).
 export function Account({ sample }: { sample: Product[] }) {
   const hydrated = useHydrated();
   const user = useAuth((s) => s.user);
-  if (!hydrated) return <Shell><div className="skeleton h-80" /></Shell>;
+  const [checked, setChecked] = useState(!DB_ENABLED);
+
+  // the real session decides who is signed in (also completes email-link sign-ins)
+  useEffect(() => {
+    if (!DB_ENABLED) return;
+    const sync = () =>
+      currentCustomer().then((u) => {
+        if (u) useAuth.getState().login(u);
+        else useAuth.getState().logout();
+        setChecked(true);
+      });
+    sync();
+    return onCustomerAuthChange(sync);
+  }, []);
+
+  if (!hydrated || !checked) return <Shell><div className="skeleton h-80" /></Shell>;
   return <Shell>{user ? <Dashboard sample={sample} /> : <Auth />}</Shell>;
 }
 
@@ -55,23 +62,36 @@ function Auth() {
   const isEmail = id.includes("@");
   const request = async (e: React.FormEvent) => {
     e.preventDefault();
-    const bad = (mode === "signup" && validators.required(name)) || (isEmail ? validators.email(id) : validators.phoneIN(id));
+    const bad = (mode === "signup" && validators.required(name)) || (isEmail ? validators.email(id) : "Enter your email address");
     if (bad) return setErr(mode === "signup" && !name.trim() ? "Enter your name" : bad);
     setErr("");
     setBusy(true);
-    await sendOtp(id);
-    setBusy(false);
-    setStep("otp");
-    setTimeout(() => boxes.current[0]?.focus(), 50);
+    try {
+      await sendCustomerCode(id, mode === "signup" ? name : undefined);
+      setStep("otp");
+      setTimeout(() => boxes.current[0]?.focus(), 50);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : "Could not send the code");
+    } finally {
+      setBusy(false);
+    }
   };
   const verify = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const code = otp.join("");
     if (code.length < 6) return setErr("Enter the 6-digit code");
     setBusy(true);
-    const r = await verifyOtp(id, code);
+    try {
+      await verifyCustomerCode(id, code);
+    } catch (x) {
+      setBusy(false);
+      return setErr(x instanceof Error ? x.message : "That code didn't work");
+    }
     setBusy(false);
-    if (!r.ok) return setErr("That code didn't work");
+    if (DB_ENABLED) {
+      const u = await currentCustomer();
+      if (u) return login(u);
+    }
     login({ name: name || (isEmail ? id.split("@")[0] : "Rider"), email: isEmail ? id : "", phone: isEmail ? "" : id, since: new Date().toISOString() });
   };
   const onDigit = (i: number, v: string) => {
@@ -106,7 +126,7 @@ function Auth() {
       <div className="cut-tl-br relative overflow-hidden bg-ink-800 p-6 [--cut:28px] md:p-12">
         <SPattern opacity={0.04} scale={0.06} />
         <div className="relative">
-          <SectionLabel sub="Passwordless — we send a one-time code">Account</SectionLabel>
+          <SectionLabel sub="Passwordless — we email you a one-time code">Account</SectionLabel>
           <div role="tablist" aria-label="Account" className="mt-8 flex gap-1">
             {(["login", "signup"] as const).map((m) => (
               <button
@@ -128,7 +148,7 @@ function Auth() {
           {step === "id" ? (
             <form onSubmit={request} noValidate className="mt-8 space-y-5">
               {mode === "signup" && <Field label="Full name" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}
-              <Field label="Email or mobile" name="id" autoComplete="username" placeholder="you@email.com or 98950 00046" value={id} onChange={(e) => setId(e.target.value)} error={err} />
+              <Field label="Email" name="id" type="email" autoComplete="email" placeholder="you@email.com" value={id} onChange={(e) => setId(e.target.value)} error={err} />
               <Button type="submit" size="lg" className="w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
                 {busy ? "Sending…" : "Send code"}
               </Button>
@@ -137,7 +157,7 @@ function Auth() {
           ) : (
             <form onSubmit={verify} className="mt-8">
               <p className="text-[14px] text-white/70">
-                Enter the 6-digit code sent to <span className="text-white">{id}</span>.{" "}
+                We emailed a sign-in link and code to <span className="text-white">{id}</span>. Click the link, or enter the code.{" "}
                 <button type="button" onClick={() => setStep("id")} className="text-lime underline underline-offset-4">Change</button>
               </p>
               <fieldset className="mt-6">
@@ -162,7 +182,7 @@ function Auth() {
                 </div>
               </fieldset>
               {err && <p className="mt-3 text-[13px] text-lime">{err}</p>}
-              <p className="mt-3 text-[12px] text-white/55">Preview: any 6 digits work.</p>
+              {!DB_ENABLED && <p className="mt-3 text-[12px] text-white/55">Preview: any 6 digits work.</p>}
               <Button type="submit" size="lg" className="mt-6 w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
                 {busy ? "Verifying…" : mode === "login" ? "Log in" : "Create account"}
               </Button>
@@ -174,31 +194,44 @@ function Auth() {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function Dashboard({ sample }: { sample: Product[] }) {
   const user = useAuth((s) => s.user)!;
   const logout = useAuth((s) => s.logout);
-  const placed = useOrders((s) => s.orders);
+  const local = useOrders((s) => s.orders);
   const wishCount = useWishlist((s) => s.ids.length);
   const [tab, setTab] = useState<"orders" | "profile" | "bikes">("orders");
+  const [orders, setOrders] = useState<AdminOrder[] | null>(DB_ENABLED ? null : []);
 
-  // mock history so the UI has content before a real order is placed
-  const history = useMemo<Order[]>(() => {
-    const mock: Order[] = sample.slice(0, 2).map((p, i) => ({
-      id: `S46-10${42 + i * 7}`,
-      date: new Date(2026, 9 - i * 2, 12 + i).toISOString(),
-      status: "Delivered",
-      lines: [{ key: p.id, productId: p.id, slug: p.slug, name: p.name, brand: p.brand, image: p.images[0], price: p.price, qty: 1, size: p.sizes[2] }],
-      subtotal: p.price,
-      shipping: 0,
-      discount: 0,
-      total: p.price,
-      payment: i ? "Cash on delivery" : "UPI",
-      delivery: "Standard",
-      address: { name: user.name, line1: "", city: "Thiruvananthapuram", state: "Kerala", pin: "695582", phone: user.phone },
-      email: user.email,
-    }));
-    return [...placed, ...mock];
-  }, [placed, sample, user]);
+  useEffect(() => {
+    if (DB_ENABLED) myOrders().then(setOrders);
+  }, []);
+
+  const signOut = async () => {
+    await signOutCustomer();
+    logout();
+  };
+
+  // demo mode (no database): show orders saved in this browser
+  const list: AdminOrder[] =
+    orders && DB_ENABLED
+      ? orders
+      : local.map((o) => ({
+          id: o.id,
+          number: o.id,
+          createdAt: o.date,
+          status: "pending",
+          payment: { method: "UPI", status: "pending" },
+          customer: { id: "", name: o.address.name, email: o.email, phone: o.address.phone },
+          shipping: { line1: o.address.line1, city: o.address.city, state: o.address.state, pin: o.address.pin },
+          delivery: "Standard",
+          lines: o.lines.map((l) => ({ productId: l.productId, name: l.name, brand: l.brand, image: l.image, price: l.price, qty: l.qty, size: l.size })),
+          subtotal: o.subtotal,
+          shippingFee: o.shipping,
+          discount: o.discount,
+          total: o.total,
+          timeline: [],
+        }));
 
   return (
     <div>
@@ -209,16 +242,15 @@ function Dashboard({ sample }: { sample: Product[] }) {
             Hey <span className="text-lime">{user.name}</span>
           </h1>
         </div>
-        <button type="button" onClick={logout} className="label self-start text-white/60 underline underline-offset-4 hover:text-lime md:self-auto">
+        <button type="button" onClick={signOut} className="label self-start text-white/60 underline underline-offset-4 hover:text-lime md:self-auto">
           Log out
         </button>
       </div>
 
-      <div className="mt-10 grid grid-cols-3 gap-px bg-line">
+      <div className="mt-10 grid grid-cols-2 gap-px bg-line">
         {[
-          ["Orders", history.length],
+          ["Orders", orders === null ? "–" : list.length],
           ["Wishlist", wishCount],
-          ["Bikes", 1],
         ].map(([l, n]) => (
           <div key={l} className="bg-black p-5">
             <p className="font-display text-3xl font-black text-lime">{n}</p>
@@ -237,34 +269,47 @@ function Dashboard({ sample }: { sample: Product[] }) {
       </div>
 
       <div className="py-10">
-        {tab === "orders" && (
-          <ul className="space-y-4">
-            {history.map((o) => (
-              <li key={o.id} className="cut-br border border-line bg-ink-900 p-5 [--cut:18px] md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-display font-bold">{o.id}</p>
-                    <p className="text-[12px] text-white/50">
-                      {new Date(o.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {o.payment}
-                    </p>
+        {tab === "orders" &&
+          (orders === null ? (
+            <div className="skeleton h-40" />
+          ) : list.length === 0 ? (
+            <div className="flex flex-col items-start gap-4">
+              <p className="text-white/65">No orders yet. Orders placed with {user.email} show up here.</p>
+              <ButtonLink href="/shop" icon={<ArrowIcon />}>Start shopping</ButtonLink>
+            </div>
+          ) : (
+            <ul className="space-y-4">
+              {list.map((o) => (
+                <li key={o.id} className="cut-br border border-line bg-ink-900 p-5 [--cut:18px] md:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display font-bold">{o.number}</p>
+                      <p className="text-[12px] text-white/50">
+                        {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {o.payment.method} · {o.delivery}
+                      </p>
+                    </div>
+                    <OrderStatus status={o.status} />
+                    <p className="font-display text-lg font-bold text-lime">{formatINR(o.total)}</p>
                   </div>
-                  <OrderStatus status={o.status} />
-                  <p className="font-display text-lg font-bold text-lime">{formatINR(o.total)}</p>
-                </div>
-                <div className="mt-4 flex gap-2">
-                  {o.lines.slice(0, 4).map((l) => (
-                    <Link key={l.key} href={`/product/${l.slug}`} className="relative aspect-[4/5] w-14 overflow-hidden bg-black" title={l.name}>
-                      <Image src={l.image} alt={l.name} fill sizes="56px" className="object-cover" />
-                    </Link>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                  <div className="mt-4 flex gap-2">
+                    {o.lines.slice(0, 4).map((l, i) => (
+                      <span key={l.productId + i} className="relative aspect-[4/5] w-14 overflow-hidden bg-black" title={`${l.name} × ${l.qty}`}>
+                        {l.image && <Image src={l.image} alt={l.name} fill sizes="56px" className="object-cover" />}
+                      </span>
+                    ))}
+                  </div>
+                  {o.tracking?.awb && (
+                    <p className="mt-3 text-[13px] text-white/65">
+                      {o.tracking.courier} · tracking <span className="text-white">{o.tracking.awb}</span>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))}
         {tab === "profile" && (
           <dl className="grid max-w-2xl grid-cols-1 gap-px bg-line sm:grid-cols-2">
-            {[["Name", user.name], ["Email", user.email || "—"], ["Mobile", user.phone || "—"], ["Default address", "Add at checkout"]].map(([k, v]) => (
+            {[["Name", user.name], ["Email", user.email || "—"], ["Mobile", user.phone || "Added at checkout"], ["Default address", "Saved from your orders"]].map(([k, v]) => (
               <div key={k} className="bg-black p-5">
                 <dt className="label text-white/55">{k}</dt>
                 <dd className="mt-1.5">{v}</dd>
@@ -274,10 +319,10 @@ function Dashboard({ sample }: { sample: Product[] }) {
         )}
         {tab === "bikes" && (
           <div className="cut-tl-br flex flex-col items-start gap-4 bg-ink-800 p-8 [--cut:22px]">
-            <p className="label text-lime">KTM 390 Duke · 2021</p>
-            <p className="text-white/70">Last service: 12 Oct 2026 · 18,240 km. Next due at 22,000 km.</p>
+            <p className="label text-lime">My garage</p>
+            <p className="max-w-lg text-white/70">Find parts that fit your bike, or book it in for a service at Sector 46.</p>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/shop/spare-parts?make=KTM&model=390+Duke" variant="outline">Parts that fit</ButtonLink>
+              <ButtonLink href="/shop/spare-parts" variant="outline">Parts that fit</ButtonLink>
               <ButtonLink href="/services#book" icon={<ArrowIcon />}>Book service</ButtonLink>
             </div>
           </div>
@@ -287,8 +332,10 @@ function Dashboard({ sample }: { sample: Product[] }) {
   );
 }
 
-function OrderStatus({ status }: { status: Order["status"] }) {
-  const steps: Order["status"][] = ["Placed", "Packed", "Shipped", "Delivered"];
+function OrderStatus({ status: db }: { status: DbStatus }) {
+  if (db === "cancelled" || db === "refunded") return <span className="label text-white/50">{db === "cancelled" ? "Cancelled" : "Refunded"}</span>;
+  const status = db === "packed" ? "Packed" : db === "shipped" ? "Shipped" : db === "delivered" ? "Delivered" : "Placed";
+  const steps = ["Placed", "Packed", "Shipped", "Delivered"] as const;
   const idx = steps.indexOf(status);
   return (
     <div className="flex items-center gap-1" aria-label={`Status: ${status}`}>

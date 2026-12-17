@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { useCart, selectSubtotal } from "@/store/cart";
 import { useOrders } from "@/store/orders";
+import { useAuth } from "@/store/auth";
 import { useHydrated } from "@/lib/hooks";
 import { formatINR } from "@/lib/format";
 import { Field, SelectField, validators, INDIAN_STATES } from "@/components/forms/Field";
@@ -59,6 +60,12 @@ export function Checkout() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
+
+  // signed-in customers: prefill contact details (orders then appear in their account)
+  const account = useAuth((s) => s.user);
+  useEffect(() => {
+    if (account) setF((s) => ({ ...s, email: s.email || account.email, name: s.name || account.name, phone: s.phone || account.phone }));
+  }, [account]);
 
   const deliveryFee = DELIVERY.find((d) => d.id === f.delivery)!.price;
   const shipping = f.delivery === "pickup" ? 0 : shippingFor(subtotal) + deliveryFee;

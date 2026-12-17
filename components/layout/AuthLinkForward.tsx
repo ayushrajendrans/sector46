@@ -7,7 +7,8 @@ import { useEffect } from "react";
  */
 export function AuthLinkForward() {
   useEffect(() => {
-    const { search, hash } = window.location;
+    const { search, hash, pathname } = window.location;
+    if (pathname !== "/") return; // links sent to a specific page (e.g. /account) finish there
     if (/[?&](code|token_hash|error_description)=/.test(search) || /access_token=|error_description=/.test(hash)) {
       window.location.replace(`/admin${search}${hash}`);
     }
