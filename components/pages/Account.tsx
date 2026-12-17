@@ -6,7 +6,8 @@ import clsx from "clsx";
 import { useAuth } from "@/store/auth";
 import { useOrders } from "@/store/orders";
 import type { AdminOrder, OrderStatus as DbStatus } from "@/lib/admin/types";
-import { currentCustomer, myOrders, onCustomerAuthChange, sendCustomerCode, signOutCustomer, verifyCustomerCode } from "@/lib/shop/account";
+import { GOOGLE_LOGIN } from "@/lib/supabase/config";
+import { currentCustomer, myOrders, onCustomerAuthChange, sendCustomerCode, signInWithGoogle, signOutCustomer, verifyCustomerCode } from "@/lib/shop/account";
 import { DB_ENABLED } from "@/lib/supabase/config";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
@@ -126,7 +127,7 @@ function Auth() {
       <div className="cut-tl-br relative overflow-hidden bg-ink-800 p-6 [--cut:28px] md:p-12">
         <SPattern opacity={0.04} scale={0.06} />
         <div className="relative">
-          <SectionLabel sub="Passwordless — we email you a one-time code">Account</SectionLabel>
+          <SectionLabel sub={GOOGLE_LOGIN ? "One tap with Google, or a one-time email code" : "Passwordless — we email you a one-time code"}>Account</SectionLabel>
           <div role="tablist" aria-label="Account" className="mt-8 flex gap-1">
             {(["login", "signup"] as const).map((m) => (
               <button
@@ -146,7 +147,38 @@ function Auth() {
           </div>
 
           {step === "id" ? (
-            <form onSubmit={request} noValidate className="mt-8 space-y-5">
+            <>
+            {GOOGLE_LOGIN && (
+              <div className="mt-8">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    setErr("");
+                    setBusy(true);
+                    try {
+                      await signInWithGoogle();
+                    } catch (e) {
+                      setErr((e as Error).message);
+                      setBusy(false);
+                    }
+                  }}
+                  className="cut-br flex h-14 w-full items-center justify-center gap-3 bg-white font-display text-[12px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-white/90 disabled:opacity-60 [--cut:10px]"
+                >
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z" />
+                    <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+                    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+                    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z" />
+                  </svg>
+                  Continue with Google
+                </button>
+                <div className="mt-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/40">
+                  <span className="h-px flex-1 bg-white/10" />or use email<span className="h-px flex-1 bg-white/10" />
+                </div>
+              </div>
+            )}
+            <form onSubmit={request} noValidate className={GOOGLE_LOGIN ? "mt-6 space-y-5" : "mt-8 space-y-5"}>
               {mode === "signup" && <Field label="Full name" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}
               <Field label="Email" name="id" type="email" autoComplete="email" placeholder="you@email.com" value={id} onChange={(e) => setId(e.target.value)} error={err} />
               <Button type="submit" size="lg" className="w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
@@ -154,6 +186,7 @@ function Auth() {
               </Button>
               <p className="text-[12px] text-white/55">By continuing you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
             </form>
+            </>
           ) : (
             <form onSubmit={verify} className="mt-8">
               <p className="text-[14px] text-white/70">

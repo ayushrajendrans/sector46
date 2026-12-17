@@ -17,6 +17,16 @@ export async function sendCustomerCode(email: string, name?: string) {
   if (error) throw new Error(/rate limit/i.test(error.message) ? "Too many codes requested — please try again in a little while." : error.message);
 }
 
+/** One-tap sign-in with Google — returns to /account signed in. */
+export async function signInWithGoogle() {
+  if (!DB_ENABLED) return;
+  const { error } = await sb().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } },
+  });
+  if (error) throw new Error(/not enabled/i.test(error.message) ? "Google sign-in isn't available yet — please use email." : error.message);
+}
+
 export async function verifyCustomerCode(email: string, code: string) {
   if (!DB_ENABLED) return;
   const { error } = await sb().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "email" });
@@ -32,7 +42,7 @@ export async function currentCustomer(): Promise<User | null> {
   const { data: prof } = await sb().from("profiles").select("name, phone").eq("id", u.id).maybeSingle();
   const email = u.email ?? "";
   return {
-    name: prof?.name || (u.user_metadata?.name as string) || email.split("@")[0],
+    name: prof?.name || (u.user_metadata?.name as string) || (u.user_metadata?.full_name as string) || email.split("@")[0],
     email,
     phone: prof?.phone || "",
     since: u.created_at,
