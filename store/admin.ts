@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { AdminBooking, AdminCoupon, AdminCustomer, AdminOrder, AdminProduct, BookingStatus, OrderStatus, StoreSettings } from "@/lib/admin/types";
 import { mockBookings, mockCoupons, mockCustomers, mockOrders, mockProducts, mockSettings } from "@/lib/admin/mock";
+import { DB_ENABLED } from "@/lib/supabase/config";
 
 interface AdminState {
   session: { email: string; name: string } | null;
@@ -17,6 +18,9 @@ interface AdminState {
   coupons: AdminCoupon[];
   settings: StoreSettings;
   seen: string[]; // order ids the owner has opened
+  /** true once real data has been loaded from the database (always true in demo mode) */
+  loaded: boolean;
+  hydrate: (data: Partial<Pick<AdminState, "products" | "orders" | "customers" | "bookings" | "coupons" | "settings" | "seen" | "session">>) => void;
   login: (email: string) => void;
   logout: () => void;
   saveProduct: (p: AdminProduct) => void;
@@ -30,6 +34,8 @@ interface AdminState {
   saveSettings: (s: StoreSettings) => void;
   resetDemo: () => void;
 }
+
+const empty = () => ({ products: [], customers: [], orders: [], bookings: [], coupons: [], settings: mockSettings(), seen: [] as string[] });
 
 const seed = () => {
   const customers = mockCustomers();
@@ -49,9 +55,11 @@ export const useAdmin = create<AdminState>()(
   persist(
     (set) => ({
       session: null,
-      ...seed(),
+      ...(DB_ENABLED ? empty() : seed()),
+      loaded: !DB_ENABLED,
+      hydrate: (data) => set({ ...data, loaded: true }),
       login: (email) => set({ session: { email, name: email.split("@")[0].replace(/\W/g, " ") } }),
-      logout: () => set({ session: null }),
+      logout: () => set(DB_ENABLED ? { session: null, ...empty(), loaded: false } : { session: null }),
       saveProduct: (p) =>
         set((s) => {
           const exists = s.products.some((x) => x.id === p.id);
@@ -76,7 +84,13 @@ export const useAdmin = create<AdminState>()(
       saveSettings: (settings) => set({ settings }),
       resetDemo: () => set({ ...seed() }),
     }),
-    { name: "s46-admin-demo", storage: createJSONStorage(() => localStorage), version: 1 }
+    {
+      name: "s46-admin-demo",
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      // live mode: nothing is cached in the browser — the database is the source of truth
+      partialize: (s) => (DB_ENABLED ? {} : s),
+    }
   )
 );
 

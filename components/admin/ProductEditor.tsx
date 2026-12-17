@@ -12,9 +12,9 @@ import { Btn, Card, Empty, BtnLink, Input, PageHeader, Pill, Select, Textarea, T
 export const CATEGORY_OPTIONS: { value: CategorySlug; label: string; subs: string[] }[] = [
   { value: "helmets", label: "Helmets", subs: ["full-face", "modular", "adventure", "open-face", "off-road"] },
   { value: "riding-gear", label: "Riding gear", subs: ["jackets", "gloves", "boots", "pants", "protection"] },
-  { value: "spare-parts", label: "Spare parts", subs: ["brakes", "chain-sprocket", "filters", "oil", "tyres", "exhaust", "electrical"] },
-  { value: "accessories", label: "Accessories", subs: ["luggage", "mounts", "lighting", "intercom", "security", "care"] },
-  { value: "apparel", label: "Apparel", subs: ["t-shirts", "hoodies", "caps", "jackets"] },
+  { value: "spare-parts", label: "Spare parts", subs: ["brakes", "drivetrain", "engine", "controls", "protection", "exhaust", "tyres", "electrical"] },
+  { value: "accessories", label: "Accessories", subs: ["mounts", "luggage", "comms", "lighting", "security", "care", "garage"] },
+  { value: "apparel", label: "Apparel", subs: ["tees", "hoodies", "caps", "jackets"] },
 ];
 const SIZE_PRESETS = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const TAGS = [
@@ -62,6 +62,7 @@ export function ProductEditor({ id }: { id?: string }) {
   const [dirty, setDirty] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -95,8 +96,13 @@ export function ProductEditor({ id }: { id?: string }) {
 
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const imgs = await Promise.all([...files].filter((f) => f.type.startsWith("image/")).slice(0, 8).map(readImage));
-    set("images", [...p.images, ...imgs].slice(0, 8));
+    setUploading(true);
+    try {
+      const imgs = await Promise.all([...files].filter((f) => f.type.startsWith("image/")).slice(0, 8 - p.images.length).map(readImage));
+      set("images", [...p.images, ...imgs].slice(0, 8));
+    } finally {
+      setUploading(false);
+    }
   };
   const moveImage = (from: number, to: number) => {
     const next = [...p.images];
@@ -180,7 +186,7 @@ export function ProductEditor({ id }: { id?: string }) {
                 {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
               </Select>
               <Select label="Type" name="subcategory" value={p.subcategory} onChange={(e) => set("subcategory", e.target.value)}>
-                {cat.subs.map((s) => <option key={s} value={s} className="capitalize">{s.replace("-", " ")}</option>)}
+                {[...new Set([...cat.subs, p.subcategory])].map((s) => <option key={s} value={s} className="capitalize">{s.replace("-", " ")}</option>)}
               </Select>
               <Textarea label="Description" name="description" value={p.description} onChange={(e) => set("description", e.target.value)} placeholder="What makes it good, who it's for, what's in the box…" className="md:col-span-2" rows={5} />
             </div>
@@ -218,8 +224,8 @@ export function ProductEditor({ id }: { id?: string }) {
                   data-invalid={!!errors.images}
                   className="flex aspect-[4/5] flex-col items-center justify-center gap-2 border border-dashed border-white/25 text-center text-[12px] text-white/55 transition-colors hover:border-lime hover:text-lime data-[invalid=true]:border-[#ff6b6b]"
                 >
-                  <span className="text-2xl leading-none">+</span>
-                  Add photos
+                  <span className="text-2xl leading-none">{uploading ? "…" : "+"}</span>
+                  {uploading ? "Uploading" : "Add photos"}
                   <span className="hidden text-[10px] text-white/35 sm:block">or drag &amp; drop</span>
                 </button>
               )}

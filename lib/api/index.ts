@@ -15,8 +15,33 @@ import brands from "@/lib/data/brands.json";
 import sizeGuides from "@/lib/data/size-guides.json";
 import bikes from "@/lib/data/bikes.json";
 import { rankProducts } from "@/lib/shop/search";
+import { unstable_cache } from "next/cache";
+import { DB_ENABLED } from "@/lib/supabase/config";
+import { productFromRow, stripAdmin } from "@/lib/supabase/map";
 
-const PRODUCTS = productsData as unknown as Product[];
+const DEMO_PRODUCTS = productsData as unknown as Product[];
+
+/**
+ * Live catalogue from Supabase (RLS returns only `active` products), cached and tagged
+ * "products" — the admin panel calls /api/revalidate after every change so the store updates
+ * within seconds. Falls back to the bundled JSON if the database is unreachable.
+ */
+const loadProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    if (!DB_ENABLED) return DEMO_PRODUCTS;
+    try {
+      const { supabasePublic } = await import("@/lib/supabase/server");
+      const { data, error } = await supabasePublic().from("products").select("*").eq("status", "active").order("id");
+      if (error) throw error;
+      return (data ?? []).map((r) => stripAdmin(productFromRow(r)));
+    } catch (e) {
+      console.error("[products] falling back to bundled catalogue:", e);
+      return DEMO_PRODUCTS;
+    }
+  },
+  ["products-v1"],
+  { tags: ["products"], revalidate: 600 }
+);
 
 // TODO: Phase 2 – connect to API
 export async function getSiteConfig(): Promise<SiteConfig> {
@@ -30,11 +55,13 @@ export async function getNavigation(): Promise<{ primary: NavLink[]; footer: Nav
 
 // TODO: Phase 2 – connect to API
 export async function getCategories(): Promise<(Category & { count: number })[]> {
+  const PRODUCTS = await loadProducts();
   return (categories as Category[]).map((c) => ({ ...c, count: PRODUCTS.filter((p) => p.category === c.slug).length }));
 }
 
 // TODO: Phase 2 – connect to API
 export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
+  const PRODUCTS = await loadProducts();
   let list = PRODUCTS;
   if (q.category) list = list.filter((p) => p.category === q.category);
   if (q.tag) list = list.filter((p) => p.tags.includes(q.tag!));
@@ -45,11 +72,13 @@ export async function getProducts(q: ProductQuery = {}): Promise<Product[]> {
 
 // TODO: Phase 2 – connect to API
 export async function getProduct(slug: string): Promise<Product | null> {
+  const PRODUCTS = await loadProducts();
   return PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
 
 // TODO: Phase 2 – connect to API (merchandising)
 export async function getFeaturedProduct(): Promise<Product> {
+  const PRODUCTS = await loadProducts();
   return PRODUCTS.find((p) => p.tags.includes("featured")) ?? PRODUCTS[0];
 }
 
@@ -75,11 +104,13 @@ export async function getBrands(): Promise<string[]> {
 
 // TODO: Phase 2 – connect to API (search endpoint / Algolia / Meilisearch)
 export async function searchProducts(query: string, limit = 8): Promise<Product[]> {
+  const PRODUCTS = await loadProducts();
   return rankProducts(PRODUCTS, query, limit);
 }
 
 // TODO: Phase 2 – connect to API (recommendations)
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
+  const PRODUCTS = await loadProducts();
   const same = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category);
   const other = PRODUCTS.filter((p) => p.id !== product.id && p.category !== product.category && p.tags.some((t) => product.tags.includes(t)));
   return [...same, ...other].slice(0, limit);
@@ -87,6 +118,7 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
 
 // TODO: Phase 2 – connect to API (bundles / order co-occurrence)
 export async function getFrequentlyBoughtTogether(product: Product): Promise<Product[]> {
+  const PRODUCTS = await loadProducts();
   const pairs: Record<string, string[]> = {
     helmets: ["riding-gear", "accessories"],
     "riding-gear": ["helmets", "riding-gear"],
@@ -147,6 +179,7 @@ export async function getSizeGuide(product: Product): Promise<SizeGuide | null> 
 }
 
 export async function getAllProductSlugs(): Promise<string[]> {
+  const PRODUCTS = await loadProducts();
   return PRODUCTS.map((p) => p.slug);
 }
 

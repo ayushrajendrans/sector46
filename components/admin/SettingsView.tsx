@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import type { AdminOrder, StoreSettings } from "@/lib/admin/types";
-import { resetDemo, saveSettings, useOrders, useSettings } from "@/lib/admin/api";
+import { LIVE, resetDemo, saveSettings, useOrders, useSettings } from "@/lib/admin/api";
 import { formatINR } from "@/lib/format";
 import { toast } from "@/store/toast";
 import { Btn, Card, Input, PageHeader, Toggle, fmtDate } from "@/components/admin/ui";
@@ -116,16 +116,16 @@ export function SettingsView() {
           )}
 
           {sec === "advanced" && (
-            <Card title="Demo data">
-              <p className="text-[13px] text-white/60">This admin is running on sample data stored in this browser only. Nothing here reaches the live store until the backend is connected. Reset to start the demo fresh.</p>
+            <Card title={LIVE ? "Data" : "Demo data"}>
+              <p className="text-[13px] text-white/60">{LIVE ? "Connected to the store database. Reload pulls the latest orders, bookings and products." : "This admin is running on sample data stored in this browser only. Reset to start the demo fresh."}</p>
               <div className="mt-4 flex gap-2">
                 {confirmReset ? (
                   <>
-                    <Btn variant="danger" onClick={() => { resetDemo(); setConfirmReset(false); toast.success("Demo data reset"); }}>Yes, reset everything</Btn>
+                    <Btn variant="danger" onClick={async () => { await resetDemo(); setConfirmReset(false); toast.success(LIVE ? "Data reloaded" : "Demo data reset"); }}>{LIVE ? "Yes, reload" : "Yes, reset everything"}</Btn>
                     <Btn variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Btn>
                   </>
                 ) : (
-                  <Btn variant="danger" onClick={() => setConfirmReset(true)}>Reset demo data</Btn>
+                  <Btn variant="danger" onClick={() => setConfirmReset(true)}>{LIVE ? "Reload data" : "Reset demo data"}</Btn>
                 )}
               </div>
             </Card>

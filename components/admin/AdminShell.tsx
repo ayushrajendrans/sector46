@@ -4,10 +4,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/Logo";
-import { useBookings, useOrders, useProducts, useSeen, useSession, useSettings, signOut } from "@/lib/admin/api";
+import { LIVE, restoreSession, useBookings, useOrders, useProducts, useSeen, useSession, useSettings, signOut } from "@/lib/admin/api";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { useAdmin as useAdminSession } from "@/store/admin";
 import { useHydrated } from "@/lib/hooks";
 import { formatINR } from "@/lib/format";
 import { relTime } from "@/components/admin/ui";
+import { toast } from "@/store/toast";
 
 const I = {
   dash: "M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z",
@@ -29,6 +32,8 @@ export function Icon({ d, className }: { d: string; className?: string }) {
   );
 }
 
+const getSessionSnapshot = () => useAdminSession.getState().session;
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -42,8 +47,44 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const isLogin = pathname === "/admin/login";
 
+  // any failed save/upload surfaces as a toast instead of failing silently
   useEffect(() => {
-    if (hydrated && !session && !isLogin) router.replace(`/admin/login?next=${encodeURIComponent(pathname)}`);
+    const onErr = (e: PromiseRejectionEvent) => {
+      const msg = e.reason instanceof Error ? e.reason.message : String(e.reason ?? "Something went wrong");
+      toast.success("Couldn’t save", msg.includes("duplicate key") ? "Another item already uses that name, slug or code." : msg);
+    };
+    window.addEventListener("unhandledrejection", onErr);
+    return () => window.removeEventListener("unhandledrejection", onErr);
+  }, []);
+
+  // live: check the Supabase session (also picks up magic-link sign-ins), then load data
+  const [checked, setChecked] = useState(!LIVE);
+  useEffect(() => {
+    if (!LIVE || isLogin) return;
+    let alive = true;
+    const run = () =>
+      restoreSession()
+        .then((r) => {
+          if (!alive) return;
+          if (r !== "admin") router.replace(`/admin/login?next=${encodeURIComponent(pathname)}${r === "not-admin" ? "&e=not-admin" : ""}`);
+          setChecked(true);
+        })
+        .catch(() => alive && setChecked(true));
+    if (!session) run();
+    else setChecked(true);
+    const { data: sub } = supabaseBrowser().auth.onAuthStateChange((ev) => {
+      if (ev === "SIGNED_IN" && !getSessionSnapshot()) run();
+      if (ev === "SIGNED_OUT") router.replace("/admin/login");
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLogin]);
+
+  useEffect(() => {
+    if (!LIVE && hydrated && !session && !isLogin) router.replace(`/admin/login?next=${encodeURIComponent(pathname)}`);
   }, [hydrated, session, isLogin, pathname, router]);
   useEffect(() => setDrawer(false), [pathname]);
 
@@ -52,7 +93,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const lowStock = products.filter((p) => p.status === "active" && p.stock <= settings.lowStockAt).length;
 
   if (isLogin) return <>{children}</>;
-  if (!hydrated || !session)
+  if (!hydrated || !checked || !session)
     return (
       <div className="flex min-h-svh items-center justify-center">
         <span className="h-8 w-8 animate-spin border-2 border-lime border-t-transparent" aria-label="Loading" />
@@ -140,7 +181,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </span>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden items-center gap-2 rounded-[2px] border border-dashed border-white/15 px-2.5 py-1 text-[11px] text-white/50 md:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#f5a524]" /> Demo data · not live
+              <span className={clsx("h-1.5 w-1.5 rounded-full", LIVE ? "bg-lime" : "bg-[#f5a524]")} /> {LIVE ? "Test database" : "Demo data · not live"}
             </span>
             <Notifications newOrders={newOrders} />
           </div>

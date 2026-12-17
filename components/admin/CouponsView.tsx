@@ -7,7 +7,7 @@ import { formatINR } from "@/lib/format";
 import { toast } from "@/store/toast";
 import { Btn, Card, Empty, Input, PageHeader, Pill, Select, Toggle, fmtDate } from "@/components/admin/ui";
 
-const blank = (): AdminCoupon => ({ id: `c${Date.now().toString(36)}`, code: "", type: "percent", value: 10, minOrder: 0, uses: 0, active: true });
+const blank = (): AdminCoupon => ({ id: crypto.randomUUID(), code: "", type: "percent", value: 10, minOrder: 0, uses: 0, active: true });
 
 export function CouponsView() {
   const coupons = useCoupons();

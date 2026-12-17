@@ -71,3 +71,10 @@ Owner dashboard, separate from the storefront (own layout, `noindex`, disallowed
 | `/admin/settings` | Store details, order-alert email + CC, notification toggles, **email template previews** (new order → owner, confirmation, shipped), shipping, COD, demo reset |
 
 Right now it runs on deterministic demo data kept in the browser (`store/admin.ts`). Screens only import from `lib/admin/api.ts`; every function there is marked `// TODO: Phase 2 –` with its Supabase replacement.
+
+## Phase 2 — backend (Supabase)
+- **Projects:** `sector46-test` (ap-south-1 Mumbai) now; a separate `sector46-live` at launch. Point Vercel env `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` at live then. Defaults in `lib/supabase/config.ts` = test project (publishable values only — secrets never go in code).
+- **Schema:** `supabase/migrations/0001_init.sql` (products, orders, customers, bookings, coupons, settings, profiles/roles, RLS, `product-images` storage bucket). Seed: `supabase/seed.sql`.
+- **Admins:** emails in `public.admin_emails` become admins on first sign-in (`insert into admin_emails values ('owner@…')`).
+- **Storefront:** `lib/api` reads active products from Supabase (cached, tag `products`, falls back to bundled JSON). Admin saves call `POST /api/revalidate` (admin token required) so the store updates in seconds.
+- **Admin:** `lib/admin/api.ts` → Supabase (email code / magic link sign-in, RLS writes, photos to Storage). `NEXT_PUBLIC_DATA_SOURCE=demo` brings back the offline demo.
