@@ -62,6 +62,15 @@ export async function verifyLoginCode(email: string, code: string) {
   await restoreSession();
 }
 
+/** Password sign-in (owner accounts created in Supabase → Authentication → Users). */
+export async function signInWithPassword(email: string, password: string) {
+  if (!LIVE) return st().login(email);
+  const { error } = await sb().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) throw new Error(/invalid/i.test(error.message) ? "Wrong email or password." : error.message);
+  const r = await restoreSession();
+  if (r !== "admin") throw new Error("That email doesn’t have admin access.");
+}
+
 /** Reads the current Supabase session, checks the admin role, then loads everything. */
 export async function restoreSession(): Promise<"admin" | "not-admin" | "signed-out"> {
   if (!LIVE) return st().session ? "admin" : "signed-out";

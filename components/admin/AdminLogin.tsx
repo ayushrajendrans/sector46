@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { SPattern } from "@/components/ui/SPattern";
 import { Btn, Input } from "@/components/admin/ui";
-import { LIVE, sendLoginCode, verifyLoginCode } from "@/lib/admin/api";
+import { LIVE, sendLoginCode, signInWithPassword, verifyLoginCode } from "@/lib/admin/api";
 
 /** Owner sign-in: email → 6-digit code (Phase 2: Supabase email OTP + admin role check). */
 export function AdminLogin() {
@@ -13,7 +13,8 @@ export function AdminLogin() {
   const next = params.get("next") || "/admin";
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [step, setStep] = useState<"email" | "code" | "password">("email");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [err, setErr] = useState(params.get("e") === "not-admin" ? "That email doesn’t have admin access." : "");
   const codeRef = useRef<HTMLInputElement>(null);
@@ -30,6 +31,20 @@ export function AdminLogin() {
     } catch (x) {
       setErr(x instanceof Error ? x.message : "Could not send the code. Try again.");
     } finally {
+      setBusy(false);
+    }
+  };
+  const withPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr("Enter a valid email");
+    if (!password) return setErr("Enter your password");
+    setBusy(true);
+    setErr("");
+    try {
+      await signInWithPassword(email, password);
+      router.replace(next.startsWith("/admin") ? next : "/admin");
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : "Sign-in failed");
       setBusy(false);
     }
   };
@@ -56,12 +71,20 @@ export function AdminLogin() {
       <div className="relative w-full max-w-sm border border-line bg-ink-900 p-8">
         <Logo variant="mark" height={30} />
         <h1 className="mt-8 font-display text-xl font-bold uppercase tracking-wide">Store admin</h1>
-        <p className="mt-1 text-[14px] text-white/55">{step === "email" ? "Sign in with your owner email." : `We emailed ${email} a sign-in link${LIVE ? " and code" : ""}. Click the link, or enter the code here.`}</p>
+        <p className="mt-1 text-[14px] text-white/55">{step === "password" ? "Sign in with your owner email and password." : step === "email" ? "Sign in with your owner email." : `We emailed ${email} a sign-in link${LIVE ? " and code" : ""}. Click the link, or enter the code here.`}</p>
 
-        {step === "email" ? (
+        {step === "password" ? (
+          <form onSubmit={withPassword} className="mt-8 space-y-4" noValidate>
+            <Input label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@sector46.in" />
+            <Input label="Password" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={err} />
+            <Btn type="submit" variant="primary" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Btn>
+            <button type="button" onClick={() => { setStep("email"); setErr(""); }} className="w-full text-[12px] text-white/50 hover:text-lime">Email me a code instead</button>
+          </form>
+        ) : step === "email" ? (
           <form onSubmit={send} className="mt-8 space-y-4" noValidate>
             <Input label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={err} placeholder="owner@sector46.in" />
             <Btn type="submit" variant="primary" className="w-full" disabled={busy}>{busy ? "Sending…" : "Send code"}</Btn>
+            {LIVE && <button type="button" onClick={() => { setStep("password"); setErr(""); }} className="w-full text-[12px] text-white/50 hover:text-lime">Sign in with a password instead</button>}
           </form>
         ) : (
           <form onSubmit={verify} className="mt-8 space-y-4" noValidate>
