@@ -1,3 +1,4 @@
+import { AuthLinkForward } from "@/components/layout/AuthLinkForward";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Cursor } from "@/components/layout/Cursor";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -13,6 +14,7 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
   const [nav, site, categories] = await Promise.all([getNavigation(), getSiteConfig(), getCategories()]);
   return (
     <>
+      <AuthLinkForward />
       <Preloader />
       <SmoothScroll>
         <Header nav={nav.primary} site={site} />
