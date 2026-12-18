@@ -8,6 +8,6 @@ export const FIREBASE_CONFIG = {
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "sector46",
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:475876586257:web:d84904d0d70b26a71792b0",
 };
-/** Mobile OTP on the account page. Turned on once SUPABASE_SERVICE_ROLE_KEY is set in Vercel. */
-const PHONE_LOGIN_READY = false;
+/** Mobile OTP on the account page. On (SUPABASE_SERVICE_ROLE_KEY is set in Vercel). Set NEXT_PUBLIC_PHONE_LOGIN to anything but "on" won't disable it — edit PHONE_LOGIN_READY. */
+const PHONE_LOGIN_READY = true;
 export const PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === "on" || PHONE_LOGIN_READY;
