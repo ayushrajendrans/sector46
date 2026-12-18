@@ -12,4 +12,5 @@ export const DB_ENABLED = process.env.NEXT_PUBLIC_DATA_SOURCE !== "demo";
 export const PRODUCT_BUCKET = "product-images";
 
 /** Google sign-in for customers. Flip to true once the Google provider is switched on in Supabase Auth. */
-export const GOOGLE_LOGIN = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on";
+/** Google provider is on in Supabase (OAuth client "SECTOR 46 website (Supabase)", project sector46). */
+export const GOOGLE_LOGIN = process.env.NEXT_PUBLIC_GOOGLE_LOGIN !== "off";
