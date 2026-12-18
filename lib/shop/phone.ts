@@ -25,6 +25,7 @@ export function toE164(raw: string) {
 
 const friendly = (e: unknown) => {
   const code = (e as { code?: string })?.code ?? "";
+  console.error("[phone-otp]", code, (e as Error)?.message ?? e);
   if (code.includes("invalid-phone-number")) return "That mobile number doesn't look right.";
   if (code.includes("too-many-requests") || code.includes("quota")) return "Too many attempts — please try again in a little while.";
   if (code.includes("invalid-verification-code")) return "That code is wrong.";
@@ -38,11 +39,22 @@ export async function sendPhoneCode(phone: string, containerId: string): Promise
   const e164 = toE164(phone);
   if (!e164) throw new Error("Enter a valid 10-digit mobile number");
   try {
-    verifier?.clear();
-    verifier = new RecaptchaVerifier(fbAuth(), containerId, { size: "invisible" });
+    // fresh element every attempt — reCAPTCHA can't render twice into the same node
+    try {
+      verifier?.clear();
+    } catch {}
+    verifier = null;
+    const host = document.getElementById(containerId);
+    if (!host) throw new Error("recaptcha container missing");
+    host.innerHTML = "";
+    const el = document.createElement("div");
+    host.appendChild(el);
+    verifier = new RecaptchaVerifier(fbAuth(), el, { size: "invisible" });
     return await signInWithPhoneNumber(fbAuth(), e164, verifier);
   } catch (e) {
-    verifier?.clear();
+    try {
+      verifier?.clear();
+    } catch {}
     verifier = null;
     throw new Error(friendly(e));
   }
