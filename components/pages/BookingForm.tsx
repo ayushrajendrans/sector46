@@ -6,9 +6,11 @@ import type { BikeCatalog } from "@/lib/api";
 import type { Service } from "@/lib/types";
 
 import { createBooking } from "@/lib/shop/orders";
+import { useAuth } from "@/store/auth";
 // TODO: notify the garage by email/WhatsApp (Resend step)
 
 export function BookingForm({ services, bikes }: { services: Service[]; bikes: BikeCatalog }) {
+  const account = useAuth((s) => s.user);
   const today = new Date();
   const min = new Date(today.getTime() + 86400000).toISOString().slice(0, 10);
   const [f, setF] = useState({ name: "", phone: "", make: "", model: "", year: "", reg: "", service: services[0]?.slug ?? "", date: "", slot: "Morning (9:30–12:30)", notes: "" });
@@ -45,6 +47,7 @@ export function BookingForm({ services, bikes }: { services: Service[]; bikes: B
       const r = await createBooking({
         name: f.name,
         phone: f.phone,
+        email: account?.email ?? "",
         bike: [f.make, f.model, f.year].filter(Boolean).join(" "),
         reg: f.reg,
         service: services.find((s) => s.slug === f.service)?.name ?? f.service,

@@ -21,6 +21,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ id: string; 
     p: { ...input, lines: input.lines.map((l) => ({ productId: l.productId, qty: l.qty, size: l.size ?? "", color: l.color ?? "" })) },
   });
   if (error) throw new Error(error.message.replace(/^.*?:\s*/, "") || "Could not place the order");
+  notify("order", (data as { id: string }).id);
   return data as { id: string; number: string; total: number };
 }
 
@@ -28,5 +29,12 @@ export async function createBooking(input: Record<string, string>): Promise<{ re
   if (!DB_ENABLED) return { ref: `BK-${Date.now().toString().slice(-5)}` };
   const { data, error } = await supabaseBrowser().rpc("create_booking", { p: input });
   if (error) throw new Error(error.message || "Could not send the booking");
+  notify("booking", (data as { id: string }).id);
   return data as { ref: string };
+}
+
+/** Fire-and-forget: confirmation email to the customer + alert to the garage. */
+function notify(kind: "order" | "booking", id?: string) {
+  if (!id) return;
+  fetch("/api/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, id }), keepalive: true }).catch(() => {});
 }
