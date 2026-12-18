@@ -13,7 +13,8 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
 export const runtime = "nodejs";
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
-const PROJECT = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "";
+import { FIREBASE_CONFIG } from "@/lib/firebase/config";
+const PROJECT = FIREBASE_CONFIG.projectId;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 const phoneEmail = (digits: string) => `p${digits}@phone.sector46.com`;
