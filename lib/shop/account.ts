@@ -40,11 +40,14 @@ export async function currentCustomer(): Promise<User | null> {
   const u = data.session?.user;
   if (!u) return null;
   const { data: prof } = await sb().from("profiles").select("name, phone").eq("id", u.id).maybeSingle();
-  const email = u.email ?? "";
+  const raw = u.email ?? "";
+  const phoneLogin = raw.endsWith("@phone.sector46.com");
+  const email = phoneLogin ? "" : raw;
+  const phone = prof?.phone || (u.user_metadata?.phone as string) || (u.phone ? `+${u.phone}` : "");
   return {
-    name: prof?.name || (u.user_metadata?.name as string) || (u.user_metadata?.full_name as string) || email.split("@")[0],
+    name: prof?.name || (u.user_metadata?.name as string) || (u.user_metadata?.full_name as string) || (phoneLogin ? "Rider" : raw.split("@")[0]),
     email,
-    phone: prof?.phone || "",
+    phone,
     since: u.created_at,
   };
 }

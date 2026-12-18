@@ -9,6 +9,8 @@ import type { AdminOrder, OrderStatus as DbStatus } from "@/lib/admin/types";
 import { GOOGLE_LOGIN } from "@/lib/supabase/config";
 import { currentCustomer, myOrders, onCustomerAuthChange, sendCustomerCode, signInWithGoogle, signOutCustomer, verifyCustomerCode } from "@/lib/shop/account";
 import { DB_ENABLED } from "@/lib/supabase/config";
+import { PHONE_LOGIN } from "@/lib/firebase/config";
+import type { ConfirmationResult } from "firebase/auth";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
 import { formatINR } from "@/lib/format";
@@ -18,7 +20,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SPattern } from "@/components/ui/SPattern";
 import type { Product } from "@/lib/types";
 
-// Passwordless email sign-in via Supabase. Mobile-number OTP comes with the SMS provider (MSG91).
+// Passwordless sign-in: mobile OTP (Firebase → Supabase session), email code, or Google.
 export function Account({ sample }: { sample: Product[] }) {
   const hydrated = useHydrated();
   const user = useAuth((s) => s.user);
@@ -59,16 +61,26 @@ function Auth() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  const [method, setMethod] = useState<"phone" | "email">(PHONE_LOGIN ? "phone" : "email");
+  const confirmRef = useRef<ConfirmationResult | null>(null);
 
-  const isEmail = id.includes("@");
+  const isEmail = method === "email";
   const request = async (e: React.FormEvent) => {
     e.preventDefault();
-    const bad = (mode === "signup" && validators.required(name)) || (isEmail ? validators.email(id) : "Enter your email address");
-    if (bad) return setErr(mode === "signup" && !name.trim() ? "Enter your name" : bad);
+    if (mode === "signup" && !name.trim()) return setErr("Enter your name");
+    if (isEmail) {
+      const bad = validators.email(id);
+      if (bad) return setErr(bad);
+    } else if (!/^(\+?91|0)?[6-9]\d{9}$/.test(id.replace(/[\s-]/g, ""))) return setErr("Enter a valid 10-digit mobile number");
     setErr("");
     setBusy(true);
     try {
-      await sendCustomerCode(id, mode === "signup" ? name : undefined);
+      if (isEmail) await sendCustomerCode(id, mode === "signup" ? name : undefined);
+      else {
+        const { sendPhoneCode } = await import("@/lib/shop/phone");
+        confirmRef.current = await sendPhoneCode(id, "recaptcha-box");
+      }
+      setOtp(Array(6).fill(""));
       setStep("otp");
       setTimeout(() => boxes.current[0]?.focus(), 50);
     } catch (x) {
@@ -83,7 +95,12 @@ function Auth() {
     if (code.length < 6) return setErr("Enter the 6-digit code");
     setBusy(true);
     try {
-      await verifyCustomerCode(id, code);
+      if (isEmail) await verifyCustomerCode(id, code);
+      else {
+        if (!confirmRef.current) throw new Error("Please request a new code");
+        const { verifyPhoneCode } = await import("@/lib/shop/phone");
+        await verifyPhoneCode(confirmRef.current, code, mode === "signup" ? name : undefined);
+      }
     } catch (x) {
       setBusy(false);
       return setErr(x instanceof Error ? x.message : "That code didn't work");
@@ -127,7 +144,7 @@ function Auth() {
       <div className="cut-tl-br relative overflow-hidden bg-ink-800 p-6 [--cut:28px] md:p-12">
         <SPattern opacity={0.04} scale={0.06} />
         <div className="relative">
-          <SectionLabel sub={GOOGLE_LOGIN ? "One tap with Google, or a one-time email code" : "Passwordless — we email you a one-time code"}>Account</SectionLabel>
+          <SectionLabel sub={PHONE_LOGIN ? "Passwordless — we send you a one-time code" : GOOGLE_LOGIN ? "One tap with Google, or a one-time email code" : "Passwordless — we email you a one-time code"}>Account</SectionLabel>
           <div role="tablist" aria-label="Account" className="mt-8 flex gap-1">
             {(["login", "signup"] as const).map((m) => (
               <button
@@ -174,13 +191,31 @@ function Auth() {
                   Continue with Google
                 </button>
                 <div className="mt-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/40">
-                  <span className="h-px flex-1 bg-white/10" />or use email<span className="h-px flex-1 bg-white/10" />
+                  <span className="h-px flex-1 bg-white/10" />or use {PHONE_LOGIN ? "your mobile or email" : "email"}<span className="h-px flex-1 bg-white/10" />
                 </div>
               </div>
             )}
             <form onSubmit={request} noValidate className={GOOGLE_LOGIN ? "mt-6 space-y-5" : "mt-8 space-y-5"}>
               {mode === "signup" && <Field label="Full name" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}
-              <Field label="Email" name="id" type="email" autoComplete="email" placeholder="you@email.com" value={id} onChange={(e) => setId(e.target.value)} error={err} />
+              {isEmail ? (
+                <Field label="Email" name="id" type="email" autoComplete="email" placeholder="you@email.com" value={id} onChange={(e) => setId(e.target.value)} error={err} />
+              ) : (
+                <Field label="Mobile number" name="id" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98950 00046" value={id} onChange={(e) => setId(e.target.value)} error={err} />
+              )}
+              {PHONE_LOGIN && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMethod(isEmail ? "phone" : "email");
+                    setId("");
+                    setErr("");
+                  }}
+                  className="text-[13px] text-lime underline underline-offset-4"
+                >
+                  {isEmail ? "Use mobile number instead" : "Use email instead"}
+                </button>
+              )}
+              <div id="recaptcha-box" />
               <Button type="submit" size="lg" className="w-full" disabled={busy} magnetic={false} icon={<ArrowIcon />}>
                 {busy ? "Sending…" : "Send code"}
               </Button>
@@ -190,7 +225,11 @@ function Auth() {
           ) : (
             <form onSubmit={verify} className="mt-8">
               <p className="text-[14px] text-white/70">
-                We emailed a sign-in link and code to <span className="text-white">{id}</span>. Click the link, or enter the code.{" "}
+                {isEmail ? (
+                  <>We emailed a sign-in link and code to <span className="text-white">{id}</span>. Click the link, or enter the code.{" "}</>
+                ) : (
+                  <>We sent a 6-digit code by SMS to <span className="text-white">+91 {id.replace(/\D/g, "").slice(-10)}</span>.{" "}</>
+                )}
                 <button type="button" onClick={() => setStep("id")} className="text-lime underline underline-offset-4">Change</button>
               </p>
               <fieldset className="mt-6">
